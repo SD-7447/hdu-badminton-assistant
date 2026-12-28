@@ -197,14 +197,18 @@ def sign_native(archive, output):
         items = [p for p in app.rglob("*") if not p.is_symlink()]
         # Sign all standalone interpreters, native extensions and framework tools
         # before sealing the framework, helper apps and finally the outer bundle.
-        for p in items:
-            if p.is_file():
-                with p.open("rb") as stream:
-                    if stream.read(4) == b"\xcf\xfa\xed\xfe":
-                        run("/usr/bin/codesign", "--force", "--sign", "-", "--timestamp=none", p)
         bundles = [p for p in items if p.is_dir() and p.suffix in (".framework", ".app")]
+        for p in items:
+            # Bundle executables acquire their Info.plist and CodeResources slots
+            # when signing the enclosing bundle, not as standalone binaries.
+            if not p.is_file() or p.parent.name == "MacOS" or p.parent.parent.name == "Versions":
+                continue
+            with p.open("rb") as stream:
+                native = stream.read(4) == b"\xcf\xfa\xed\xfe"
+            if native:
+                run("/usr/bin/codesign", "-f", "-s", "-", "--timestamp=none", p)
         for p in sorted(bundles, key=lambda path: -len(path.parts)) + [app]:
-            run("/usr/bin/codesign", "--force", "--sign", "-", "--timestamp=none", p)
+            run("/usr/bin/codesign", "-f", "-s", "-", "--timestamp=none", p)
         run("/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2", app)
         run("/usr/bin/ditto", "-c", "-k", "--norsrc", "--keepParent", app, output)
         extracted = root / "unpacked"

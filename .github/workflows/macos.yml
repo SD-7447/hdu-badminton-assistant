@@ -13,16 +13,13 @@ permissions:
 
 jobs:
   package:
-    runs-on: ${{ matrix.runner }}
+    # codesign operates on Mach-O slices without executing them.
+    runs-on: macos-26-intel
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: arm64
-            runner: macos-latest
-          - arch: x64
-            runner: macos-26-intel
+        arch: [arm64, x64]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
