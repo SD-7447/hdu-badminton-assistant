@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from venue_api import CHINA, Config, atomic_json
-from venue_desktop import Bridge, local_config
+from venue_desktop import Bridge, local_config, state_directory
 from venue_engine import Journal
 from venue_notice import fetch_notice
 
@@ -18,6 +18,15 @@ class DesktopTests(unittest.TestCase):
         self.root = Path(folder.name)
         self.bridge = Bridge(self.root)
         self.bridge.send = Mock()
+
+    def test_mac_state_and_saved_value_mode(self):
+        with patch("venue_desktop.sys.platform", "darwin"), patch("venue_desktop.Path.home", return_value=self.root):
+            self.assertEqual(state_directory(), self.root / "Library/Application Support/HDU Badminton Assistant")
+        settings = self.bridge.dispatch({"action": "load"})[0]["config"]
+        settings.update(selection_mode="value", window_start="08:00", window_end="09:00",
+                        court_priority=[5, 1], earliest_start="19:00", min_minutes=120)
+        self.bridge.dispatch({"action": "save", "config": settings})
+        self.assertEqual(Bridge(self.root).dispatch({"action": "load"})[0]["config"], settings)
 
     def test_old_preferences_before_during_and_after_window(self):
         profile = self.root / "api-profile.json"

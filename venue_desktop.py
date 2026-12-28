@@ -7,6 +7,7 @@ from datetime import datetime
 import http.client
 import json
 import os
+import sqlite3
 from pathlib import Path
 import sys
 import threading
@@ -14,6 +15,7 @@ import time
 
 from venue_api import CHINA, Config, atomic_json
 from venue_engine import Journal, PENDING
+from venue_history import History
 from venue_session import open_login
 from venue_notice import fetch_notice
 from venue_supervisor import RunLock, Supervisor, worker_main
@@ -21,12 +23,15 @@ from venue_supervisor import RunLock, Supervisor, worker_main
 PROFILE = "api-profile.json"
 JOURNAL = "run-api-journal.json"
 FIELDS = {
+    "selection_mode", "window_start", "window_end",
     "target_date", "earliest_start", "min_minutes", "max_minutes", "court_priority",
     "release_days_before", "release_time", "release_override", "auto_refresh",
 }
 
 
 def state_directory():
+    if sys.platform == "darwin":
+        return Path.home() / "Library/Application Support/HDU Badminton Assistant"
     return Path(os.environ["LOCALAPPDATA"]) / "HDU Badminton Assistant"
 
 
@@ -70,6 +75,16 @@ class Bridge:
         self.display_config = None
         self.active_config = None
         self.clock_offset = 0
+        self.history = History(root)
+
+    def init_history(self):
+        try:
+            with RunLock(self.root):
+                self.history.recover()
+                self.history.import_legacy()
+        except (OSError, RuntimeError, sqlite3.Error):
+            # A live task in another instance owns recovery.
+            pass
 
     def cached_notice(self):
         try:
@@ -140,6 +155,22 @@ class Bridge:
     def dispatch(self, request):
         action = request.get("action")
         busy = self.task is not None
+        if action in ("history", "historyDetails"):
+            args = request.get("config")
+            if not isinstance(args, dict):
+                raise ValueError("历史查询参数无效")
+            cursor = args.get("offset", 0) if action == "history" else args.get("after", 0)
+            if type(cursor) is not int or not 0 <= cursor < 2**53:
+                raise ValueError("历史分页参数无效")
+            try:
+                if action == "history":
+                    return self.history.list_runs(cursor), None
+                run_id = args.get("runId")
+                if not isinstance(run_id, str) or len(run_id) > 64:
+                    raise ValueError("抢场任务编号无效")
+                return self.history.details(run_id, cursor), None
+            except (OSError, sqlite3.Error):
+                raise RuntimeError("读取抢场历史失败，请检查本机存储") from None
         if action == "restartDingTalk":
             active = self.active_config
             if not busy or active is None or self.restart_login is None:
@@ -198,6 +229,7 @@ class Bridge:
         return info, self.task.start
 
     def serve(self):
+        self.init_history()
         try:
             for line in sys.stdin:
                 request = {}

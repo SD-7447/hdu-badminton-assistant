@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, time as dt_time, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import http.client
+import random
 import json
 import math
 from pathlib import Path
@@ -12,6 +13,7 @@ import re
 import ssl
 import threading
 import time
+from uuid import uuid4
 
 from venue_session import Session
 
@@ -36,6 +38,10 @@ class Config:
     venue_name: str = "综合馆羽毛球"
     venue_type: str = "badminton"
     court_priority: list = field(default_factory=lambda: list(PRIORITY))
+    selection_mode: str = "priority"
+    window_start: str = "17:00"
+    window_end: str = "19:00"
+    selection_seed: str = field(default_factory=lambda: uuid4().hex)
     earliest_start: str = "10:00"
     min_minutes: int = 60
     max_minutes: int = 120
@@ -60,28 +66,49 @@ class Config:
     def validate(self):
         if self.version != 2:
             raise ValueError("接口配置版本不兼容")
-        for key in ("target_date", "venue_name", "venue_type", "earliest_start", "release_time", "release_override", "storage_path"):
+        for key in ("target_date", "venue_name", "venue_type", "release_time", "release_override", "storage_path"):
             if not isinstance(getattr(self, key), str):
                 raise ValueError(f"{key} 必须为字符串")
         date.fromisoformat(self.target_date)
         if self.venue_name != "综合馆羽毛球" or self.venue_type != "badminton":
             raise ValueError("当前适配器仅支持综合馆羽毛球")
-        if not isinstance(self.court_priority, list) or not self.court_priority or any(type(n) is not int or not 1 <= n <= 12 for n in self.court_priority):
-            raise ValueError("场地顺序必须包含 1～12 范围内的整数")
-        if len(set(self.court_priority)) != len(self.court_priority):
-            raise ValueError("场地顺序不能重复")
-        if minute(self.earliest_start) < 600:
-            raise ValueError("开始时间不能早于 10:00")
+        if self.selection_mode not in ("priority", "value"):
+            raise ValueError("未知选场模式")
+        if not isinstance(self.selection_seed, str) or not re.fullmatch(r"[0-9a-f]{32}", self.selection_seed):
+            raise ValueError("选场种子无效")
+        if self.selection_mode == "value":
+            start, end = minute(self.window_start), minute(self.window_end)
+            if not 60 <= end - start <= 120:
+                raise ValueError("目标时段须持续 60～120 分钟")
+        # Inactive preferences are retained for switching back. Repair only invalid
+        # fields so an old profile or a cleared, hidden input cannot veto a run.
+        if (not isinstance(self.court_priority, list) or not self.court_priority
+                or any(type(n) is not int or not 1 <= n <= 12 for n in self.court_priority)
+                or len(set(self.court_priority)) != len(self.court_priority)):
+            if self.selection_mode == "priority":
+                raise ValueError("场地顺序须为不重复的 1～12 范围内的整数")
+            self.court_priority = list(PRIORITY)
+        try:
+            if minute(self.earliest_start) < 600:
+                raise ValueError("开始时间不能早于 10:00")
+        except ValueError:
+            if self.selection_mode == "priority":
+                raise
+            self.earliest_start = "10:00"
+        if (type(self.min_minutes) is not int or type(self.max_minutes) is not int
+                or not 60 <= self.min_minutes <= self.max_minutes <= 120):
+            if self.selection_mode == "priority":
+                raise ValueError("时长范围须为 60～120 分钟")
+            self.min_minutes, self.max_minutes = 60, 120
         minute(self.release_time)
-        for key, low, high in [("min_minutes", 60, 120), ("max_minutes", 60, 120),
-                               ("max_slots_per_day", 1, 2), ("release_days_before", 0, 30),
+        for key, low, high in [("max_slots_per_day", 1, 2), ("release_days_before", 0, 30),
                                ("preflight_seconds", 60, 3600), ("warmup_seconds", 5, 600),
                                ("refresh_attempts", 1, 2)]:
             value = getattr(self, key)
             if type(value) is not int or not low <= value <= high:
                 raise ValueError(f"{key} 必须为 {low}～{high} 之间的整数")
-        if self.min_minutes > self.max_minutes or self.preflight_seconds < self.warmup_seconds:
-            raise ValueError("时长范围或预热顺序不正确")
+        if self.preflight_seconds < self.warmup_seconds:
+            raise ValueError("预热顺序不正确")
         for key, low, high in [("fast_window_seconds", 1, 10), ("normal_poll_seconds", 1, 60),
                                ("fast_poll_seconds", 0.1, 10), ("late_poll_seconds", 0.5, 10),
                                ("booking_window_seconds", 1, 120), ("request_timeout_seconds", 0.2, 10),
@@ -134,9 +161,10 @@ def atomic_json(path: Path, value):
 
 
 class ApiError(RuntimeError):
-    def __init__(self, kind, message, retry_after=0.0, status=0):
+    def __init__(self, kind, message, retry_after=0.0, status=0, code=None):
         super().__init__(message)
         self.kind, self.retry_after, self.status = kind, retry_after, status
+        self.code = code or kind
 
 
 def classify(message):
@@ -186,6 +214,8 @@ class HttpTransport:
         self.timings = []
         self.lock = threading.RLock()
         self.gate = gate or RateGate()
+        self.observe = None
+        self.last_response = None
 
     def close(self):
         if self.connection is not None:
@@ -194,23 +224,41 @@ class HttpTransport:
 
     def request(self, endpoint, payload=None):
         with self.lock:
-            delay = self.gate.remaining()
-            if delay:
-                raise ApiError("RATE", "接口退避中", delay)
-            return self._request(endpoint, payload)
+            started = time.perf_counter()
+            try:
+                delay = self.gate.remaining()
+                if delay:
+                    raise ApiError("RATE", "接口退避中", delay, code="RATE_BACKOFF")
+                if self.connection is not None and self.last_response is not None and started - self.last_response >= 60:
+                    self.close()
+                response = self._request(endpoint, payload)
+            except ApiError as error:
+                if self.observe:
+                    self.observe(endpoint, error.status, error.code, (time.perf_counter() - started) * 1000)
+                raise
+            if self.observe:
+                self.observe(endpoint, response.status, "OK", response.elapsed_ms)
+            return response
 
     def _request(self, endpoint, payload=None):
         started = time.perf_counter()
+        phase, status = "CONNECT", 0
         try:
             if self.connection is None:
                 self.connection = http.client.HTTPSConnection(HOST, timeout=self.timeout, context=ssl.create_default_context())
+            if self.connection.sock is None:
+                self.connection.connect()
             headers = {"Content-Type": "application/json", "Authorization": "Bearer " + self.session.token,
                        "Accept": "application/json", "Origin": "https://" + HOST,
                        "Referer": "https://" + HOST + "/book/dingtalk/"}
             body = None if payload is None else json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            phase = "SEND"
             self.connection.request("GET" if payload is None else "POST", "/book/client/" + endpoint, body, headers)
+            phase = "READ"
             result = self.connection.getresponse()
+            status = result.status
             raw = result.read(2 * 1024 * 1024 + 1)
+            self.last_response = time.perf_counter()
             elapsed = (time.perf_counter() - started) * 1000
             self.timings.append(round(elapsed, 3))
             self.timings = self.timings[-200:]
@@ -229,15 +277,18 @@ class HttpTransport:
             if result.status == 401:
                 raise ApiError("AUTH", "场馆令牌已失效", status=401)
             if result.status >= 500:
-                raise ApiError("UNCERTAIN", "服务端异常，预约写入结果需核对", status=result.status)
+                raise ApiError("UNCERTAIN", "服务端异常，预约写入结果需核对", status=status, code="HTTP_5XX")
             if len(raw) > 2 * 1024 * 1024:
-                raise ApiError("UNCERTAIN", "接口返回过大")
+                raise ApiError("UNCERTAIN", "接口返回过大", status=status, code="RESPONSE_TOO_LARGE")
             try:
                 data = json.loads(raw)
             except (ValueError, UnicodeError):
-                raise ApiError("UNCERTAIN", "接口返回非 JSON 数据") from None
+                if status == 403:
+                    raise ApiError("UNCERTAIN", "HTTP 403 拒绝请求，响应非 JSON，写入结果待核对",
+                                   status=status, code="HTTP_403_NON_JSON") from None
+                raise ApiError("UNCERTAIN", "接口返回非 JSON 数据", status=status, code="INVALID_JSON") from None
             if not isinstance(data, dict):
-                raise ApiError("UNCERTAIN", "接口返回结构不兼容")
+                raise ApiError("UNCERTAIN", "接口返回结构不兼容", status=status, code="INVALID_RESPONSE")
             message = str(data.get("message", data.get("msg", "请求被拒绝")))
             # Avoid exposing server responses or credentials through exception logs.
             kind = classify(message)
@@ -258,9 +309,10 @@ class HttpTransport:
             if error.kind == "UNCERTAIN":
                 self.close()
             raise
-        except (OSError, http.client.HTTPException, TimeoutError):
+        except (OSError, http.client.HTTPException) as error:
             self.close()
-            raise ApiError("UNCERTAIN", "网络中断或超时，写入结果需核对") from None
+            code = phase + "_TIMEOUT" if isinstance(error, TimeoutError) else "DISCONNECTED"
+            raise ApiError("UNCERTAIN", "网络中断或超时，写入结果需核对", status=status, code=code) from None
 
 
 class VenueApi:
@@ -307,7 +359,8 @@ class VenueApi:
         body = self.writer.request("cancel_book", {"openid": session.openid}).body
         # Only an explicit application success is evidence of cleanup.
         message = str(body.get("message", ""))
-        if body.get("success") is True or body.get("status") == 200 or "成功" in message:
+        if body.get("success") is not False and (body.get("success") is True or body.get("status") == 200
+                or message.strip() in ("成功", "取消成功", "释放成功", "取消预约成功")):
             return
         raise ApiError("UNCERTAIN", "临时占用释放结果不明确，停止写入")
 
@@ -337,6 +390,8 @@ class Candidate:
 
 
 def sort_key(candidate, config):
+    if config.selection_mode == "value":
+        return -candidate.minutes, candidate.start
     return -candidate.minutes, config.court_priority.index(candidate.site_id), minute(candidate.start)
 
 
@@ -358,6 +413,8 @@ def _price(value):
 
 class Snapshot:
     def __init__(self, metadata, situation):
+        self.ranked = None
+        self.ranking_ready = None
         try:
             self.times = metadata["time_list"]
             if not isinstance(self.times, list) or len(self.times) < 2:
@@ -397,24 +454,32 @@ class Snapshot:
                 return []
             if target == now.date():
                 today_minutes = now.hour * 60 + now.minute + now.second / 60
+        value_mode = config.selection_mode == "value"
+        earliest = minute(config.window_start if value_mode else config.earliest_start)
+        end = minute(config.window_end) if value_mode else 1440
         for site_id, available in self.sites.items():
-            if site_id not in config.court_priority or only_site is not None and site_id != only_site:
+            if (not value_mode and site_id not in config.court_priority) or (only_site is not None and site_id != only_site):
                 continue
             if allowed is not None:
                 available = available & set(allowed)
             for first in sorted(available):
-                if self.minutes[first] < minute(config.earliest_start) or today_minutes is not None and self.minutes[first] <= today_minutes:
+                if self.minutes[first] < earliest or today_minutes is not None and self.minutes[first] <= today_minutes:
                     continue
                 for last in range(first, min(first + quota, len(self.times) - 1)):
                     if last not in available:
                         break
                     duration = self.minutes[last + 1] - self.minutes[first]
-                    if duration > config.max_minutes:
+                    if self.minutes[last + 1] > end or duration > (end - earliest if value_mode else config.max_minutes):
                         break
+                    if value_mode and duration not in (60, end - earliest):
+                        continue
                     price = sum(self.prices[first:last + 1], Decimal(0))
-                    if duration >= config.min_minutes and (not config.free_only or price == 0):
+                    if (value_mode or duration >= config.min_minutes) and (not config.free_only or price == 0):
                         result.append(Candidate(site_id, tuple(range(first, last + 1)), self.times[first],
                                                 self.times[last + 1], duration, price))
+        if value_mode and len(result) > 1:
+            # Stable sort keeps a reproducible draw only for identical times.
+            random.Random(config.selection_seed + config.target_date).shuffle(result)
         return sorted(result, key=lambda c: sort_key(c, config))
 
 

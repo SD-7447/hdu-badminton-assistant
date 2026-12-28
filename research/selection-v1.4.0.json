@@ -1,0 +1,4712 @@
+{
+  "source_sha256": {
+    "baseline": {
+      "venue_engine.py": "64ded8eb5f13f643fc28dc086f950644e27e245a20677dbcb8a1445c6a3290b3",
+      "venue_api.py": "d5b8e7e64f0b8b02841b34f746b655bad5324414e2cfabda55b982f233c36d29"
+    },
+    "current": {
+      "venue_engine.py": "29c9439dfe91b631c4afa443b35675ecde1b7ad187c98d4dc6e8546a552e4f1c",
+      "venue_api.py": "ec02b5bfad1b345da131a8024e28feb7ecad951cf8a829c2a711c19d88886840"
+    }
+  },
+  "summary": {
+    "normal": {
+      "baseline": {
+        "orders": 100,
+        "requests": {
+          "orders": 100,
+          "metadata": 100,
+          "situation": 235,
+          "prepare": 100,
+          "commit": 100
+        },
+        "confirmed_ms": {
+          "median": 28.722,
+          "p95": 158.426
+        },
+        "first_ms": {
+          "median": 8.876,
+          "p95": 56.889
+        }
+      },
+      "current": {
+        "orders": 100,
+        "requests": {
+          "orders": 100,
+          "metadata": 100,
+          "situation": 222,
+          "prepare": 100,
+          "commit": 100
+        },
+        "confirmed_ms": {
+          "median": 24.91,
+          "p95": 149.223
+        },
+        "first_ms": {
+          "median": 7.408,
+          "p95": 48.087
+        }
+      }
+    },
+    "conflict": {
+      "baseline": {
+        "orders": 100,
+        "requests": {
+          "orders": 100,
+          "metadata": 100,
+          "situation": 255,
+          "prepare": 200,
+          "commit": 100
+        },
+        "handoff_ms": {
+          "median": 15.825,
+          "p95": 98.996
+        },
+        "confirmed_ms": {
+          "median": 46.661,
+          "p95": 291.694
+        },
+        "first_ms": {
+          "median": 8.491,
+          "p95": 68.7
+        }
+      },
+      "current": {
+        "orders": 100,
+        "requests": {
+          "orders": 100,
+          "metadata": 100,
+          "situation": 247,
+          "prepare": 200,
+          "commit": 100
+        },
+        "handoff_ms": {
+          "median": 13.26,
+          "p95": 88.908
+        },
+        "confirmed_ms": {
+          "median": 38.766,
+          "p95": 256.536
+        },
+        "first_ms": {
+          "median": 7.05,
+          "p95": 37.079
+        }
+      }
+    }
+  },
+  "samples": {
+    "normal": {
+      "baseline": [
+        {
+          "first_ms": 6.003000000000036,
+          "confirmed_ms": 24.52350000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.109399999999987,
+          "confirmed_ms": 21.957599999999967,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.597299999999916,
+          "confirmed_ms": 22.10959999999995,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.529699999999972,
+          "confirmed_ms": 19.637000000000015,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.504899999999925,
+          "confirmed_ms": 23.48399999999995,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.154800000000017,
+          "confirmed_ms": 22.76480000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.595299999999971,
+          "confirmed_ms": 24.399499999999907,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 68.57800000000003,
+          "confirmed_ms": 158.42630000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.026799999999888,
+          "confirmed_ms": 20.6963,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.1965999999999966,
+          "confirmed_ms": 22.038000000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.707099999999965,
+          "confirmed_ms": 21.42259999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.866399999999938,
+          "confirmed_ms": 25.04559999999989,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.723399999999936,
+          "confirmed_ms": 23.2969999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.920300000000102,
+          "confirmed_ms": 29.45410000000015,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 56.8890999999998,
+          "confirmed_ms": 135.08469999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 40.13280000000008,
+          "confirmed_ms": 126.16240000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 39.80359999999994,
+          "confirmed_ms": 126.96949999999995,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 45.442599999999885,
+          "confirmed_ms": 139.7238999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 44.494900000000115,
+          "confirmed_ms": 133.4816000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 37.16150000000029,
+          "confirmed_ms": 121.29430000000019,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.821599999999983,
+          "confirmed_ms": 22.069899999999976,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.324499999999955,
+          "confirmed_ms": 19.596599999999963,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.231199999999992,
+          "confirmed_ms": 22.809799999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.327299999999925,
+          "confirmed_ms": 21.348399999999934,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.831599999999939,
+          "confirmed_ms": 24.809199999999976,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.407199999999946,
+          "confirmed_ms": 19.404299999999928,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.722500000000075,
+          "confirmed_ms": 23.64440000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.956599999999979,
+          "confirmed_ms": 19.8178,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.578399999999762,
+          "confirmed_ms": 21.379599999999943,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.16340000000004,
+          "confirmed_ms": 19.06260000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.355400000000122,
+          "confirmed_ms": 21.95900000000006,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.7707000000000175,
+          "confirmed_ms": 21.09950000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.035400000000024,
+          "confirmed_ms": 22.28500000000011,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.540099999999937,
+          "confirmed_ms": 17.21259999999991,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.427400000000084,
+          "confirmed_ms": 24.822800000000143,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 33.37309999999994,
+          "confirmed_ms": 107.16229999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 66.33420000000001,
+          "confirmed_ms": 159.09879999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 46.37440000000037,
+          "confirmed_ms": 129.77950000000016,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 43.20089999999999,
+          "confirmed_ms": 129.14540000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 46.17370000000021,
+          "confirmed_ms": 139.00330000000017,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.325799999999937,
+          "confirmed_ms": 21.700800000000076,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 17.70959999999988,
+          "confirmed_ms": 100.50089999999989,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 40.44969999999992,
+          "confirmed_ms": 117.80659999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.079999999999975,
+          "confirmed_ms": 24.597300000000153,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.551799999999886,
+          "confirmed_ms": 22.285200000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 39.63190000000005,
+          "confirmed_ms": 141.79450000000006,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 44.38619999999993,
+          "confirmed_ms": 73.2689999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.643399999999964,
+          "confirmed_ms": 17.99760000000017,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.568100000000076,
+          "confirmed_ms": 18.86650000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.2227000000003585,
+          "confirmed_ms": 20.535300000000145,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 9.6908,
+          "confirmed_ms": 62.45220000000007,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 49.51939999999988,
+          "confirmed_ms": 165.10800000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 45.10840000000016,
+          "confirmed_ms": 144.2863000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.042100000000271,
+          "confirmed_ms": 18.336600000000036,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.361599999999967,
+          "confirmed_ms": 21.83180000000018,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.136800000000164,
+          "confirmed_ms": 18.949400000000338,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.74679999999994,
+          "confirmed_ms": 17.75979999999988,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.386800000000136,
+          "confirmed_ms": 19.87490000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.456200000000134,
+          "confirmed_ms": 35.82720000000039,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.724000000000398,
+          "confirmed_ms": 34.88670000000038,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.934500000000012,
+          "confirmed_ms": 27.17440000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 10.371499999999978,
+          "confirmed_ms": 29.03499999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.80010000000009,
+          "confirmed_ms": 27.23490000000006,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.368000000000041,
+          "confirmed_ms": 30.859199999999976,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 34.58339999999993,
+          "confirmed_ms": 117.67919999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 49.05899999999996,
+          "confirmed_ms": 173.4433999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 40.02760000000016,
+          "confirmed_ms": 123.95540000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 10.15710000000003,
+          "confirmed_ms": 27.176700000000054,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.46749999999985,
+          "confirmed_ms": 30.162299999999973,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.087599999999862,
+          "confirmed_ms": 26.40969999999987,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.815699999999982,
+          "confirmed_ms": 25.31250000000007,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 10.060300000000133,
+          "confirmed_ms": 33.614400000000046,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 12.949600000000006,
+          "confirmed_ms": 32.48629999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 12.39290000000004,
+          "confirmed_ms": 32.90339999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 16.068500000000043,
+          "confirmed_ms": 110.72419999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 97.0975999999999,
+          "confirmed_ms": 332.47689999999983,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 5,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 61.13070000000009,
+          "confirmed_ms": 157.70130000000026,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 53.14500000000022,
+          "confirmed_ms": 144.7877000000002,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 51.85189999999995,
+          "confirmed_ms": 144.3723000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 19.139899999999876,
+          "confirmed_ms": 56.859900000000074,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.843800000000067,
+          "confirmed_ms": 22.788900000000055,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 9.506200000000021,
+          "confirmed_ms": 28.255100000000088,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 9.472400000000047,
+          "confirmed_ms": 28.09600000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 10.69540000000002,
+          "confirmed_ms": 28.554999999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 10.760899999999962,
+          "confirmed_ms": 31.58699999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 9.984400000000004,
+          "confirmed_ms": 30.151800000000062,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 10.105600000000049,
+          "confirmed_ms": 30.488199999999964,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.52200000000003,
+          "confirmed_ms": 27.959599999999973,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 9.226199999999963,
+          "confirmed_ms": 28.88819999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.817499999999923,
+          "confirmed_ms": 26.144200000000062,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.40429999999981,
+          "confirmed_ms": 26.139799999999937,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 11.527099999999901,
+          "confirmed_ms": 31.617000000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 10.15060000000001,
+          "confirmed_ms": 30.265500000000056,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 10.144200000000048,
+          "confirmed_ms": 29.02350000000009,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 9.892200000000129,
+          "confirmed_ms": 67.49369999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 47.0908000000001,
+          "confirmed_ms": 140.7214000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 54.22140000000009,
+          "confirmed_ms": 138.75320000000002,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 47.5350000000001,
+          "confirmed_ms": 150.43519999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 84.08810000000022,
+          "confirmed_ms": 237.86679999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 52.44570000000026,
+          "confirmed_ms": 140.6407000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        }
+      ],
+      "current": [
+        {
+          "first_ms": 6.2525999999999975,
+          "confirmed_ms": 20.082500000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.790600000000035,
+          "confirmed_ms": 20.518000000000036,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.251900000000087,
+          "confirmed_ms": 21.772400000000026,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.803600000000019,
+          "confirmed_ms": 19.627399999999962,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.824799999999964,
+          "confirmed_ms": 22.52080000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.710199999999999,
+          "confirmed_ms": 22.120199999999922,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.430399999999946,
+          "confirmed_ms": 23.204399999999904,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.3155000000000285,
+          "confirmed_ms": 19.62430000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.197000000000008,
+          "confirmed_ms": 19.473900000000043,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.249899999999919,
+          "confirmed_ms": 20.27879999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.059599999999942,
+          "confirmed_ms": 18.63709999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.3379000000000065,
+          "confirmed_ms": 18.750000000000043,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.0983,
+          "confirmed_ms": 20.11490000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.4042999999999175,
+          "confirmed_ms": 19.560299999999977,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.765299999999861,
+          "confirmed_ms": 21.077000000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.959900000000017,
+          "confirmed_ms": 20.98420000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.665000000000031,
+          "confirmed_ms": 18.942900000000094,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.0232000000001165,
+          "confirmed_ms": 18.22770000000018,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.658000000000053,
+          "confirmed_ms": 23.81699999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.11919999999999,
+          "confirmed_ms": 17.648300000000063,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.409400000000008,
+          "confirmed_ms": 18.843300000000006,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.9843000000001645,
+          "confirmed_ms": 21.0553,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 33.2036,
+          "confirmed_ms": 142.46059999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 34.44399999999992,
+          "confirmed_ms": 149.2225999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.17129999999999,
+          "confirmed_ms": 18.175800000000073,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.845499999999948,
+          "confirmed_ms": 21.55130000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.828300000000008,
+          "confirmed_ms": 20.792399999999933,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.387299999999984,
+          "confirmed_ms": 21.889999999999965,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.04659999999979,
+          "confirmed_ms": 19.351199999999793,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.572099999999969,
+          "confirmed_ms": 21.580099999999767,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 65.65749999999993,
+          "confirmed_ms": 136.9629000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.682000000000077,
+          "confirmed_ms": 50.36770000000024,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 26.92629999999996,
+          "confirmed_ms": 122.15370000000014,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 24.896200000000146,
+          "confirmed_ms": 44.94670000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.186899999999994,
+          "confirmed_ms": 22.34130000000034,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.492400000000064,
+          "confirmed_ms": 21.71930000000044,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.07219999999997,
+          "confirmed_ms": 21.050699999999978,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.4504000000004105,
+          "confirmed_ms": 20.34870000000044,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.26939999999998,
+          "confirmed_ms": 17.024999999999846,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.6216000000001145,
+          "confirmed_ms": 20.329000000000264,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.865999999999926,
+          "confirmed_ms": 20.423499999999926,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.603899999999884,
+          "confirmed_ms": 19.992599999999918,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.571199999999887,
+          "confirmed_ms": 22.642199999999946,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 29.42840000000002,
+          "confirmed_ms": 160.8662999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 27.38800000000019,
+          "confirmed_ms": 130.85080000000016,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 28.963800000000095,
+          "confirmed_ms": 110.08030000000014,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.668299999999848,
+          "confirmed_ms": 18.1140999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.717799999999883,
+          "confirmed_ms": 19.401299999999956,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 30.2848,
+          "confirmed_ms": 137.58649999999983,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 57.617100000000306,
+          "confirmed_ms": 145.17210000000037,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 29.346500000000386,
+          "confirmed_ms": 102.54020000000041,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.172100000000235,
+          "confirmed_ms": 19.90179999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.050700000000408,
+          "confirmed_ms": 17.872400000000344,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.605800000000549,
+          "confirmed_ms": 19.784900000000327,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.283500000000441,
+          "confirmed_ms": 18.950800000000267,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 6.359800000000249,
+          "confirmed_ms": 19.551799999999897,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.418600000000275,
+          "confirmed_ms": 23.665200000000386,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 5.037300000000133,
+          "confirmed_ms": 19.664200000000243,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.868800000000562,
+          "confirmed_ms": 17.810700000000512,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 4.385999999999779,
+          "confirmed_ms": 29.55590000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.39780000000001,
+          "confirmed_ms": 23.619900000000026,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.467800000000025,
+          "confirmed_ms": 121.04780000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 48.08709999999983,
+          "confirmed_ms": 164.49349999999984,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 33.29680000000002,
+          "confirmed_ms": 125.47660000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 22.903600000000026,
+          "confirmed_ms": 43.737899999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.556499999999966,
+          "confirmed_ms": 26.905700000000145,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.429999999999938,
+          "confirmed_ms": 28.089299999999984,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.721599999999995,
+          "confirmed_ms": 25.80159999999987,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.908200000000143,
+          "confirmed_ms": 24.98610000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.671100000000042,
+          "confirmed_ms": 28.01379999999987,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.886200000000176,
+          "confirmed_ms": 27.16990000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.636600000000104,
+          "confirmed_ms": 24.83370000000029,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.085599999999804,
+          "confirmed_ms": 28.63479999999985,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.24820000000026,
+          "confirmed_ms": 27.92299999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.53930000000036,
+          "confirmed_ms": 28.313900000000114,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.088000000000317,
+          "confirmed_ms": 24.722800000000156,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.599900000000215,
+          "confirmed_ms": 26.41970000000038,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.773400000000041,
+          "confirmed_ms": 27.20749999999983,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 13.354599999999994,
+          "confirmed_ms": 35.943000000000055,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 55.158900000000344,
+          "confirmed_ms": 153.41160000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.543999999999995,
+          "confirmed_ms": 26.127500000000026,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.980499999999946,
+          "confirmed_ms": 26.203499999999934,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.020099999999974,
+          "confirmed_ms": 28.15639999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.6625000000000165,
+          "confirmed_ms": 27.446399999999983,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.27509999999998,
+          "confirmed_ms": 28.77479999999988,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.618000000000014,
+          "confirmed_ms": 27.11370000000002,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 56.8824,
+          "confirmed_ms": 159.0996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 54.1948000000001,
+          "confirmed_ms": 162.2775000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 30.388800000000103,
+          "confirmed_ms": 113.86239999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 33.016099999999994,
+          "confirmed_ms": 134.81760000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 38.08199999999995,
+          "confirmed_ms": 138.31919999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 29.104699999999983,
+          "confirmed_ms": 126.80790000000019,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 26.49580000000018,
+          "confirmed_ms": 126.57529999999983,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 36.89520000000002,
+          "confirmed_ms": 142.0180000000002,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 30.5219000000001,
+          "confirmed_ms": 59.03040000000015,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.782200000000294,
+          "confirmed_ms": 31.626000000000598,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.033500000000249,
+          "confirmed_ms": 26.339500000000182,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 7.493199999999867,
+          "confirmed_ms": 26.75060000000018,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.544700000000294,
+          "confirmed_ms": 28.175700000000248,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        },
+        {
+          "first_ms": 8.330299999999902,
+          "confirmed_ms": 32.58720000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 1,
+            "commit": 1
+          }
+        }
+      ]
+    },
+    "conflict": {
+      "baseline": [
+        {
+          "first_ms": 6.641899999999978,
+          "confirmed_ms": 37.26369999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 12.317100000000025
+        },
+        {
+          "first_ms": 6.873299999999971,
+          "confirmed_ms": 32.227799999999974,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.884699999999969
+        },
+        {
+          "first_ms": 6.327200000000088,
+          "confirmed_ms": 31.965600000000038,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 12.124800000000047
+        },
+        {
+          "first_ms": 5.8890999999999805,
+          "confirmed_ms": 28.611900000000023,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.65510000000003
+        },
+        {
+          "first_ms": 6.8693999999999145,
+          "confirmed_ms": 33.715699999999906,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.843500000000004
+        },
+        {
+          "first_ms": 5.456399999999917,
+          "confirmed_ms": 30.19739999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.776499999999967
+        },
+        {
+          "first_ms": 5.4746999999999435,
+          "confirmed_ms": 31.08449999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.994199999999953
+        },
+        {
+          "first_ms": 6.856499999999932,
+          "confirmed_ms": 31.080099999999945,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.56710000000005
+        },
+        {
+          "first_ms": 6.555099999999925,
+          "confirmed_ms": 34.15809999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.053800000000003
+        },
+        {
+          "first_ms": 6.48329999999997,
+          "confirmed_ms": 30.457999999999984,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.471000000000117
+        },
+        {
+          "first_ms": 67.70429999999993,
+          "confirmed_ms": 132.73249999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 48.837499999999864
+        },
+        {
+          "first_ms": 5.849699999999958,
+          "confirmed_ms": 33.08219999999995,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.595600000000038
+        },
+        {
+          "first_ms": 6.660499999999958,
+          "confirmed_ms": 33.35369999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.672300000000078
+        },
+        {
+          "first_ms": 6.731599999999949,
+          "confirmed_ms": 34.34500000000007,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.457099999999887
+        },
+        {
+          "first_ms": 7.174900000000095,
+          "confirmed_ms": 33.41790000000011,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.300799999999999
+        },
+        {
+          "first_ms": 6.569000000000047,
+          "confirmed_ms": 34.1707,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.706800000000017
+        },
+        {
+          "first_ms": 5.9458999999999484,
+          "confirmed_ms": 30.108100000000082,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.180199999999973
+        },
+        {
+          "first_ms": 5.435999999999996,
+          "confirmed_ms": 29.072100000000045,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.296700000000047
+        },
+        {
+          "first_ms": 5.6739000000001205,
+          "confirmed_ms": 30.394199999999927,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.057299999999936
+        },
+        {
+          "first_ms": 6.074899999999994,
+          "confirmed_ms": 31.68520000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.34540000000006
+        },
+        {
+          "first_ms": 8.358000000000088,
+          "confirmed_ms": 36.86000000000011,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.77119999999998
+        },
+        {
+          "first_ms": 7.6281000000000265,
+          "confirmed_ms": 37.92489999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.616499999999919
+        },
+        {
+          "first_ms": 7.328199999999896,
+          "confirmed_ms": 37.39249999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.766300000000006
+        },
+        {
+          "first_ms": 8.039600000000036,
+          "confirmed_ms": 35.47359999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 12.347399999999897
+        },
+        {
+          "first_ms": 36.126800000000124,
+          "confirmed_ms": 210.37529999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 71.69760000000002
+        },
+        {
+          "first_ms": 44.695599999999835,
+          "confirmed_ms": 202.27529999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 77.87299999999986
+        },
+        {
+          "first_ms": 5.529600000000023,
+          "confirmed_ms": 34.61029999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.290300000000085
+        },
+        {
+          "first_ms": 33.179999999999986,
+          "confirmed_ms": 199.23849999999987,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 73.52520000000018
+        },
+        {
+          "first_ms": 53.799800000000175,
+          "confirmed_ms": 254.1473000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 90.6359000000001
+        },
+        {
+          "first_ms": 15.235800000000133,
+          "confirmed_ms": 45.850900000000024,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 12.979899999999933
+        },
+        {
+          "first_ms": 6.968500000000155,
+          "confirmed_ms": 42.01480000000002,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.91489999999995
+        },
+        {
+          "first_ms": 48.20659999999988,
+          "confirmed_ms": 298.1159,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 5,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 156.1882999999997
+        },
+        {
+          "first_ms": 7.78420000000013,
+          "confirmed_ms": 51.60220000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 12.504299999999802
+        },
+        {
+          "first_ms": 7.616200000000184,
+          "confirmed_ms": 201.4711,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 13.783600000000007
+        },
+        {
+          "first_ms": 80.0822000000001,
+          "confirmed_ms": 151.70640000000014,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 24.600700000000142
+        },
+        {
+          "first_ms": 8.098200000000055,
+          "confirmed_ms": 281.38200000000023,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 233.26979999999998
+        },
+        {
+          "first_ms": 7.014999999999105,
+          "confirmed_ms": 52.640199999999915,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 14.149399999999979
+        },
+        {
+          "first_ms": 7.753099999999513,
+          "confirmed_ms": 51.637699999999676,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 12.302799999999614
+        },
+        {
+          "first_ms": 9.440699999999858,
+          "confirmed_ms": 60.669299999999815,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 14.07420000000048
+        },
+        {
+          "first_ms": 59.84709999999982,
+          "confirmed_ms": 227.21459999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 95.45349999999964
+        },
+        {
+          "first_ms": 6.183599999999956,
+          "confirmed_ms": 36.89969999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.396000000000017
+        },
+        {
+          "first_ms": 7.093599999999922,
+          "confirmed_ms": 31.28489999999995,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.463700000000019
+        },
+        {
+          "first_ms": 7.344300000000081,
+          "confirmed_ms": 36.97460000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.678999999999995
+        },
+        {
+          "first_ms": 7.347400000000004,
+          "confirmed_ms": 38.86009999999995,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 13.608000000000064
+        },
+        {
+          "first_ms": 5.5826999999999405,
+          "confirmed_ms": 33.00359999999991,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.743199999999952
+        },
+        {
+          "first_ms": 8.830499999999963,
+          "confirmed_ms": 39.4317999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.47790000000004
+        },
+        {
+          "first_ms": 6.00999999999996,
+          "confirmed_ms": 36.58119999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.523199999999957
+        },
+        {
+          "first_ms": 8.504299999999908,
+          "confirmed_ms": 212.78849999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 70.04969999999999
+        },
+        {
+          "first_ms": 65.30879999999995,
+          "confirmed_ms": 226.04430000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 69.07920000000001
+        },
+        {
+          "first_ms": 18.503200000000053,
+          "confirmed_ms": 43.66789999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.24590000000003
+        },
+        {
+          "first_ms": 6.023299999999843,
+          "confirmed_ms": 31.016299999999887,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.215499999999933
+        },
+        {
+          "first_ms": 6.514300000000084,
+          "confirmed_ms": 32.492700000000156,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.659799999999997
+        },
+        {
+          "first_ms": 6.277099999999924,
+          "confirmed_ms": 33.879299999999944,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.909199999999952
+        },
+        {
+          "first_ms": 6.15639999999984,
+          "confirmed_ms": 37.02419999999984,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 13.484200000000168
+        },
+        {
+          "first_ms": 6.290099999999965,
+          "confirmed_ms": 33.616099999999925,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.672000000000015
+        },
+        {
+          "first_ms": 5.530299999999988,
+          "confirmed_ms": 32.74939999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.366799999999898
+        },
+        {
+          "first_ms": 42.32099999999983,
+          "confirmed_ms": 206.77840000000015,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 81.3256
+        },
+        {
+          "first_ms": 58.32989999999994,
+          "confirmed_ms": 110.86440000000009,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 35.6643000000001
+        },
+        {
+          "first_ms": 5.126000000000186,
+          "confirmed_ms": 31.264400000000414,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.233200000000053
+        },
+        {
+          "first_ms": 5.297400000000341,
+          "confirmed_ms": 33.455400000000246,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.593899999999934
+        },
+        {
+          "first_ms": 8.478500000000055,
+          "confirmed_ms": 44.75260000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.619599999999846
+        },
+        {
+          "first_ms": 10.233899999999796,
+          "confirmed_ms": 50.86689999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 18.6561999999999
+        },
+        {
+          "first_ms": 9.047600000000156,
+          "confirmed_ms": 50.67130000000009,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.26649999999996
+        },
+        {
+          "first_ms": 8.42300000000007,
+          "confirmed_ms": 53.82200000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 22.55869999999982
+        },
+        {
+          "first_ms": 13.699499999999976,
+          "confirmed_ms": 58.34089999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 22.50910000000017
+        },
+        {
+          "first_ms": 9.381700000000048,
+          "confirmed_ms": 46.66529999999991,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.738800000000055
+        },
+        {
+          "first_ms": 9.400599999999981,
+          "confirmed_ms": 46.65649999999988,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.91569999999998
+        },
+        {
+          "first_ms": 9.280399999999966,
+          "confirmed_ms": 50.29499999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.9326999999998
+        },
+        {
+          "first_ms": 9.011199999999997,
+          "confirmed_ms": 46.20930000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 18.131399999999907
+        },
+        {
+          "first_ms": 9.764900000000187,
+          "confirmed_ms": 49.094099999999806,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.776800000000147
+        },
+        {
+          "first_ms": 10.751200000000072,
+          "confirmed_ms": 86.69450000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 20.25250000000023
+        },
+        {
+          "first_ms": 47.111899999999984,
+          "confirmed_ms": 237.25310000000022,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 96.44079999999988
+        },
+        {
+          "first_ms": 39.09010000000013,
+          "confirmed_ms": 205.4115000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 77.18559999999997
+        },
+        {
+          "first_ms": 93.01620000000011,
+          "confirmed_ms": 345.8140000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 5,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 110.87710000000017
+        },
+        {
+          "first_ms": 83.46550000000042,
+          "confirmed_ms": 318.8249000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 5,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 93.71479999999988
+        },
+        {
+          "first_ms": 68.6998000000001,
+          "confirmed_ms": 128.8419000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 20.595700000000328
+        },
+        {
+          "first_ms": 13.900500000000093,
+          "confirmed_ms": 85.48139999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.620599999999985
+        },
+        {
+          "first_ms": 9.805500000000578,
+          "confirmed_ms": 69.10669999999985,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 24.179300000000126
+        },
+        {
+          "first_ms": 11.03559999999959,
+          "confirmed_ms": 68.75919999999968,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.69289999999979
+        },
+        {
+          "first_ms": 12.960099999999919,
+          "confirmed_ms": 67.95429999999936,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.262599999999573
+        },
+        {
+          "first_ms": 8.427200000000024,
+          "confirmed_ms": 45.66990000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 15.029799999999982
+        },
+        {
+          "first_ms": 9.050299999999956,
+          "confirmed_ms": 45.69919999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.431900000000056
+        },
+        {
+          "first_ms": 9.08819999999988,
+          "confirmed_ms": 46.2807999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.268199999999954
+        },
+        {
+          "first_ms": 10.062799999999928,
+          "confirmed_ms": 50.565099999999916,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.037100000000027
+        },
+        {
+          "first_ms": 9.686299999999925,
+          "confirmed_ms": 49.70089999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 22.169400000000007
+        },
+        {
+          "first_ms": 8.225900000000008,
+          "confirmed_ms": 41.841600000000035,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 15.384200000000071
+        },
+        {
+          "first_ms": 8.791799999999906,
+          "confirmed_ms": 47.60659999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.68040000000004
+        },
+        {
+          "first_ms": 11.197299999999855,
+          "confirmed_ms": 49.16560000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 18.376999999999867
+        },
+        {
+          "first_ms": 7.821300000000031,
+          "confirmed_ms": 48.739499999999936,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.364200000000054
+        },
+        {
+          "first_ms": 8.404800000000101,
+          "confirmed_ms": 48.86049999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 19.069800000000026
+        },
+        {
+          "first_ms": 9.61880000000015,
+          "confirmed_ms": 45.52100000000014,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 15.223900000000068
+        },
+        {
+          "first_ms": 38.01860000000001,
+          "confirmed_ms": 238.61160000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 78.47459999999984
+        },
+        {
+          "first_ms": 96.17180000000003,
+          "confirmed_ms": 316.03720000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 5,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 123.69300000000005
+        },
+        {
+          "first_ms": 48.37740000000012,
+          "confirmed_ms": 226.12720000000007,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 82.11250000000004
+        },
+        {
+          "first_ms": 40.65859999999999,
+          "confirmed_ms": 241.78250000000023,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 98.99639999999988
+        },
+        {
+          "first_ms": 51.88330000000052,
+          "confirmed_ms": 243.20580000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 68.4136999999998
+        },
+        {
+          "first_ms": 140.3378000000002,
+          "confirmed_ms": 471.19810000000007,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 6,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 178.4209999999997
+        },
+        {
+          "first_ms": 10.618200000000133,
+          "confirmed_ms": 66.50910000000022,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.113099999999992
+        },
+        {
+          "first_ms": 9.72070000000036,
+          "confirmed_ms": 70.65460000000013,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.591500000000092
+        },
+        {
+          "first_ms": 64.22930000000005,
+          "confirmed_ms": 291.6943000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 89.62659999999988
+        }
+      ],
+      "current": [
+        {
+          "first_ms": 5.531699999999972,
+          "confirmed_ms": 32.86239999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.434200000000004
+        },
+        {
+          "first_ms": 5.821799999999988,
+          "confirmed_ms": 30.467899999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.309999999999986
+        },
+        {
+          "first_ms": 5.749800000000027,
+          "confirmed_ms": 31.333900000000025,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.127300000000062
+        },
+        {
+          "first_ms": 5.129700000000015,
+          "confirmed_ms": 31.246800000000018,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.531600000000086
+        },
+        {
+          "first_ms": 5.163699999999993,
+          "confirmed_ms": 30.298599999999954,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.305800000000032
+        },
+        {
+          "first_ms": 6.167399999999934,
+          "confirmed_ms": 28.046999999999933,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.201699999999978
+        },
+        {
+          "first_ms": 5.05919999999993,
+          "confirmed_ms": 29.900099999999984,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.79669999999999
+        },
+        {
+          "first_ms": 5.174000000000012,
+          "confirmed_ms": 27.188800000000015,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.740300000000035
+        },
+        {
+          "first_ms": 5.032999999999954,
+          "confirmed_ms": 30.86159999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.904300000000088
+        },
+        {
+          "first_ms": 4.253199999999957,
+          "confirmed_ms": 28.156799999999983,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.8391000000001
+        },
+        {
+          "first_ms": 4.640500000000047,
+          "confirmed_ms": 32.667299999999955,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.04599999999989
+        },
+        {
+          "first_ms": 5.754000000000037,
+          "confirmed_ms": 31.414300000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.117199999999936
+        },
+        {
+          "first_ms": 7.897299999999774,
+          "confirmed_ms": 32.20089999999986,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.656200000000005
+        },
+        {
+          "first_ms": 4.849899999999963,
+          "confirmed_ms": 31.74200000000016,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.975500000000025
+        },
+        {
+          "first_ms": 4.860500000000156,
+          "confirmed_ms": 30.53670000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.140399999999827
+        },
+        {
+          "first_ms": 16.760200000000005,
+          "confirmed_ms": 261.13300000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 49.98630000000004
+        },
+        {
+          "first_ms": 35.487000000000045,
+          "confirmed_ms": 236.31080000000026,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 104.59299999999993
+        },
+        {
+          "first_ms": 4.983100000000462,
+          "confirmed_ms": 30.20920000000027,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.916999999999842
+        },
+        {
+          "first_ms": 5.125100000000327,
+          "confirmed_ms": 31.810100000000396,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.686199999999868
+        },
+        {
+          "first_ms": 4.502000000000006,
+          "confirmed_ms": 27.171700000000243,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.98589999999988
+        },
+        {
+          "first_ms": 5.314800000000064,
+          "confirmed_ms": 41.129000000000026,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 18.41799999999999
+        },
+        {
+          "first_ms": 5.15129999999997,
+          "confirmed_ms": 31.6033,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.215799999999998
+        },
+        {
+          "first_ms": 5.583599999999911,
+          "confirmed_ms": 30.65719999999994,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.292999999999996
+        },
+        {
+          "first_ms": 4.156300000000002,
+          "confirmed_ms": 29.25879999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.186299999999981
+        },
+        {
+          "first_ms": 4.831299999999983,
+          "confirmed_ms": 30.014800000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.162600000000019
+        },
+        {
+          "first_ms": 4.363799999999918,
+          "confirmed_ms": 32.17759999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.667399999999994
+        },
+        {
+          "first_ms": 5.631199999999947,
+          "confirmed_ms": 30.795099999999962,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.368299999999998
+        },
+        {
+          "first_ms": 5.930900000000072,
+          "confirmed_ms": 34.767300000000056,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.022899999999947
+        },
+        {
+          "first_ms": 4.343399999999997,
+          "confirmed_ms": 32.036899999999925,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.165600000000108
+        },
+        {
+          "first_ms": 5.350300000000141,
+          "confirmed_ms": 32.00990000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.317899999999879
+        },
+        {
+          "first_ms": 6.78690000000004,
+          "confirmed_ms": 32.44550000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.576000000000029
+        },
+        {
+          "first_ms": 4.674799999999868,
+          "confirmed_ms": 29.304999999999914,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.095399999999977
+        },
+        {
+          "first_ms": 5.9589999999998255,
+          "confirmed_ms": 34.522199999999835,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.351599999999905
+        },
+        {
+          "first_ms": 4.937500000000039,
+          "confirmed_ms": 27.97519999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.739200000000059
+        },
+        {
+          "first_ms": 6.091199999999963,
+          "confirmed_ms": 35.02439999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.025200000000067
+        },
+        {
+          "first_ms": 4.596599999999951,
+          "confirmed_ms": 36.402100000000104,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 12.172700000000036
+        },
+        {
+          "first_ms": 4.265300000000138,
+          "confirmed_ms": 29.093400000000045,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.984800000000016
+        },
+        {
+          "first_ms": 42.767899999999855,
+          "confirmed_ms": 256.5363999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 88.35159999999998
+        },
+        {
+          "first_ms": 30.91699999999986,
+          "confirmed_ms": 291.6266999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 5,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 104.55530000000013
+        },
+        {
+          "first_ms": 32.47590000000011,
+          "confirmed_ms": 183.27930000000015,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 58.74839999999981
+        },
+        {
+          "first_ms": 5.05899999999998,
+          "confirmed_ms": 31.161300000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.592999999999961
+        },
+        {
+          "first_ms": 5.038399999999998,
+          "confirmed_ms": 30.735100000000017,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.899399999999947
+        },
+        {
+          "first_ms": 5.22519999999993,
+          "confirmed_ms": 31.532799999999916,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.140000000000038
+        },
+        {
+          "first_ms": 5.114199999999958,
+          "confirmed_ms": 32.62799999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.727699999999896
+        },
+        {
+          "first_ms": 6.4917999999999365,
+          "confirmed_ms": 32.54099999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.554300000000016
+        },
+        {
+          "first_ms": 6.241099999999999,
+          "confirmed_ms": 34.740300000000055,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.10180000000005
+        },
+        {
+          "first_ms": 5.680800000000041,
+          "confirmed_ms": 32.36830000000002,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 11.302999999999951
+        },
+        {
+          "first_ms": 4.591499999999971,
+          "confirmed_ms": 29.025100000000027,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.211999999999998
+        },
+        {
+          "first_ms": 6.631399999999954,
+          "confirmed_ms": 30.955399999999965,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.256700000000006
+        },
+        {
+          "first_ms": 5.010799999999982,
+          "confirmed_ms": 30.782300000000042,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.783999999999905
+        },
+        {
+          "first_ms": 5.807000000000118,
+          "confirmed_ms": 35.21219999999992,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 12.003599999999892
+        },
+        {
+          "first_ms": 4.628599999999983,
+          "confirmed_ms": 30.235299999999967,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.155399999999926
+        },
+        {
+          "first_ms": 4.824500000000009,
+          "confirmed_ms": 30.70449999999991,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 10.489299999999924
+        },
+        {
+          "first_ms": 4.733399999999888,
+          "confirmed_ms": 30.770500000000034,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 8.183999999999969
+        },
+        {
+          "first_ms": 5.255600000000138,
+          "confirmed_ms": 34.46499999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.871900000000045
+        },
+        {
+          "first_ms": 22.729800000000022,
+          "confirmed_ms": 192.54729999999998,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 75.3005
+        },
+        {
+          "first_ms": 28.11730000000012,
+          "confirmed_ms": 167.75200000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 54.80679999999993
+        },
+        {
+          "first_ms": 23.37189999999989,
+          "confirmed_ms": 258.9604000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 71.84229999999991
+        },
+        {
+          "first_ms": 30.38120000000033,
+          "confirmed_ms": 115.12880000000037,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 66.45229999999991
+        },
+        {
+          "first_ms": 4.237100000000105,
+          "confirmed_ms": 27.775200000000222,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 9.704799999999736
+        },
+        {
+          "first_ms": 8.041300000000028,
+          "confirmed_ms": 42.40250000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 14.346499999999985
+        },
+        {
+          "first_ms": 9.591899999999987,
+          "confirmed_ms": 47.572700000000026,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 14.71889999999998
+        },
+        {
+          "first_ms": 8.023500000000073,
+          "confirmed_ms": 46.52810000000007,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 15.502099999999963
+        },
+        {
+          "first_ms": 7.831199999999927,
+          "confirmed_ms": 45.86380000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.25999999999994
+        },
+        {
+          "first_ms": 8.117900000000011,
+          "confirmed_ms": 50.34879999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.848500000000044
+        },
+        {
+          "first_ms": 31.305499999999988,
+          "confirmed_ms": 234.32580000000002,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 92.83649999999999
+        },
+        {
+          "first_ms": 50.38799999999988,
+          "confirmed_ms": 202.16100000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 63.39110000000004
+        },
+        {
+          "first_ms": 55.27879999999996,
+          "confirmed_ms": 248.69990000000007,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 67.82890000000008
+        },
+        {
+          "first_ms": 36.5567,
+          "confirmed_ms": 273.6162,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 5,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 127.12269999999992
+        },
+        {
+          "first_ms": 8.75450000000022,
+          "confirmed_ms": 46.4159000000004,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 14.882700000000249
+        },
+        {
+          "first_ms": 8.765799999999935,
+          "confirmed_ms": 47.242999999999924,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 15.377600000000324
+        },
+        {
+          "first_ms": 8.550700000000244,
+          "confirmed_ms": 54.44100000000019,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 26.48819999999974
+        },
+        {
+          "first_ms": 9.793399999999952,
+          "confirmed_ms": 47.12739999999993,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.27349999999994
+        },
+        {
+          "first_ms": 9.44600000000051,
+          "confirmed_ms": 45.89070000000017,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.56129999999967
+        },
+        {
+          "first_ms": 9.63320000000012,
+          "confirmed_ms": 49.012700000000464,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.990700000000025
+        },
+        {
+          "first_ms": 7.556800000000585,
+          "confirmed_ms": 44.66150000000057,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 15.326699999999693
+        },
+        {
+          "first_ms": 8.560300000000076,
+          "confirmed_ms": 44.066500000000005,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.43270000000019
+        },
+        {
+          "first_ms": 7.809000000000399,
+          "confirmed_ms": 43.59810000000009,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 15.935800000000278
+        },
+        {
+          "first_ms": 7.9400999999998945,
+          "confirmed_ms": 49.14540000000001,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 15.907600000000244
+        },
+        {
+          "first_ms": 9.344200000000136,
+          "confirmed_ms": 83.31109999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 18.361099999999908
+        },
+        {
+          "first_ms": 7.312199999999991,
+          "confirmed_ms": 52.0527999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 21.627700000000026
+        },
+        {
+          "first_ms": 12.228399999999917,
+          "confirmed_ms": 48.783799999999935,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.735399999999956
+        },
+        {
+          "first_ms": 11.245300000000015,
+          "confirmed_ms": 61.254600000000046,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 14.958899999999996
+        },
+        {
+          "first_ms": 29.94640000000004,
+          "confirmed_ms": 226.68590000000012,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 85.83220000000003
+        },
+        {
+          "first_ms": 42.93219999999987,
+          "confirmed_ms": 266.2072,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 83.36619999999995
+        },
+        {
+          "first_ms": 37.594399999999915,
+          "confirmed_ms": 216.3082999999999,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 74.93670000000007
+        },
+        {
+          "first_ms": 26.09679999999992,
+          "confirmed_ms": 196.26049999999972,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 75.89759999999978
+        },
+        {
+          "first_ms": 33.04350000000022,
+          "confirmed_ms": 229.63330000000016,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 88.9078999999997
+        },
+        {
+          "first_ms": 8.591000000000015,
+          "confirmed_ms": 185.34240000000014,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 156.78850000000023
+        },
+        {
+          "first_ms": 10.320500000000177,
+          "confirmed_ms": 48.17920000000031,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 14.685699999999802
+        },
+        {
+          "first_ms": 7.518399999999925,
+          "confirmed_ms": 65.47880000000018,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.133299999999906
+        },
+        {
+          "first_ms": 9.04650000000018,
+          "confirmed_ms": 68.46400000000008,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 20.821699999999943
+        },
+        {
+          "first_ms": 8.451200000000103,
+          "confirmed_ms": 66.87770000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 16.086000000000045
+        },
+        {
+          "first_ms": 11.385300000000598,
+          "confirmed_ms": 67.74950000000058,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.764399999999902
+        },
+        {
+          "first_ms": 24.37020000000034,
+          "confirmed_ms": 252.03310000000022,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 70.44510000000015
+        },
+        {
+          "first_ms": 36.88970000000013,
+          "confirmed_ms": 240.3025000000003,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 83.95569999999975
+        },
+        {
+          "first_ms": 28.00450000000021,
+          "confirmed_ms": 213.09400000000034,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 4,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 72.49269999999974
+        },
+        {
+          "first_ms": 37.07860000000007,
+          "confirmed_ms": 164.0303999999997,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 67.03180000000053
+        },
+        {
+          "first_ms": 10.01919999999945,
+          "confirmed_ms": 81.56549999999996,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 3,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 17.4114000000003
+        },
+        {
+          "first_ms": 12.690799999999669,
+          "confirmed_ms": 68.16659999999963,
+          "requests": {
+            "orders": 1,
+            "metadata": 1,
+            "situation": 2,
+            "prepare": 2,
+            "commit": 1
+          },
+          "handoff_ms": 19.781799999999627
+        }
+      ]
+    }
+  }
+}

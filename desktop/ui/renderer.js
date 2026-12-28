@@ -6,6 +6,7 @@ const dateFormat = new Intl.DateTimeFormat('sv-SE', {
 const weekdayFormat = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', weekday: 'long' })
 const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', timeStyle: 'medium' })
 const fields = ['target_date', 'earliest_start', 'min_minutes', 'max_minutes', 'court_priority',
+  'selection_mode', 'window_start', 'window_end',
   'release_days_before', 'release_time', 'release_override', 'auto_refresh']
 const numbers = new Set(['min_minutes', 'max_minutes', 'release_days_before'])
 const phaseLabels = {
@@ -16,7 +17,7 @@ const phaseLabels = {
 const results = {
   SUCCESS: ['预约已确认', 'green'], UNKNOWN: ['预约结果待核对', 'warn'],
   EXPIRED: ['放号窗口已结束', 'warn'], NO_AVAILABILITY: ['本轮未取得预约', 'warn'],
-  ERROR: ['任务遇到问题', 'red'], STOPPED: ['任务已停止', 'neutral'],
+  ERROR: ['任务遇到问题', 'red'], STOPPED: ['任务已停止', 'neutral'], INTERRUPTED: ['任务异常中断', 'red'],
   VERIFIED: ['登录有效', 'green'], DISCONNECTED: ['后台已断开', 'red'],
 }
 let loaded = false
@@ -126,6 +127,7 @@ function readConfig() {
   for (const name of fields) {
     const input = node(name)
     if (name === 'auto_refresh') values[name] = input.checked
+    else if (name === 'selection_mode') values[name] = input.checked ? 'value' : 'priority'
     else if (name === 'court_priority') values[name] = [...courtOrder.active]
     else if (numbers.has(name)) values[name] = input.valueAsNumber
     else values[name] = input.value.trim()
@@ -163,13 +165,58 @@ function tick() {
   node('countdown').textContent = (days ? days + '天 ' : '') + time
 }
 
+function syncMode() {
+  const value = node('selection_mode').checked
+  node('value-settings').inert = !value
+  node('priority-settings').inert = value
+  node('priority-start').inert = value
+  for (const id of ['min_minutes', 'max_minutes']) node(id).disabled = value
+  for (const id of ['window_start', 'window_end']) node(id).disabled = !value
+}
+
+const modeSwitch = node('selection_mode')
+let dragStart = null
+let dragChoice = null
+modeSwitch.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return
+  node('settings-fields').classList.add('mode-motion')
+  dragStart = event.clientX
+  dragChoice = null
+  modeSwitch.setPointerCapture(event.pointerId)
+})
+modeSwitch.addEventListener('pointermove', event => {
+  if (dragStart === null || !event.isPrimary) return
+  const delta = event.clientX - dragStart
+  if (dragChoice === null && Math.abs(delta) < 3) return
+  const position = Math.max(0, Math.min(18, (modeSwitch.checked ? 18 : 0) + delta))
+  dragChoice = position >= 9
+  modeSwitch.classList.add('dragging')
+  modeSwitch.style.setProperty('--thumb-position', position + 'px')
+})
+function finishSwitchGesture() {
+  dragStart = null
+  modeSwitch.classList.remove('dragging')
+  modeSwitch.style.removeProperty('--thumb-position')
+}
+modeSwitch.addEventListener('pointerup', finishSwitchGesture)
+modeSwitch.addEventListener('pointercancel', () => { dragChoice = null; finishSwitchGesture() })
+modeSwitch.addEventListener('click', event => {
+  // The native checkbox has already toggled. Cancel it if the drag ended on its starting side.
+  if (event.detail && dragChoice !== null && modeSwitch.checked !== dragChoice) event.preventDefault()
+  dragChoice = null
+})
+modeSwitch.closest('label').addEventListener('pointerdown', () => node('settings-fields').classList.add('mode-motion'))
+modeSwitch.addEventListener('keydown', () => node('settings-fields').classList.remove('mode-motion'))
+
 function loadConfig(config, releaseEpoch) {
   for (const name of fields) {
     if (name === 'court_priority') courtOrder.load(config[name])
+    else if (name === 'selection_mode') modeSwitch.checked = config[name] === 'value'
     else if (name === 'auto_refresh') node(name).checked = config[name]
     else node(name).value = config[name]
   }
   picker.sync()
+  syncMode()
   updateHeader(releaseEpoch)
 }
 
@@ -347,6 +394,7 @@ async function refreshDay() {
 }
 
 function configurationChanged(field, rolling = false) {
+  if (field === 'selection_mode') syncMode()
   const dateChanged = field === 'target_date'
   if (dateChanged) manualDate = !rolling
   if (dateChanged) { clearDisplay(); hiddenRecovery = '' }

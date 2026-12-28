@@ -1,7 +1,7 @@
 """Keep the UI alive while workers restart after normal DingTalk SSO renewal."""
 from __future__ import annotations
 
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, ExitStack
 from datetime import datetime
 import ctypes
 from functools import partial
@@ -10,12 +10,15 @@ import json
 import os
 from pathlib import Path
 import queue
+import sqlite3
 import subprocess
 import sys
 import threading
 import time
+from uuid import uuid4
 
 from venue_api import ApiError, CHINA, Config, VenueApi
+from venue_history import History, now as history_now
 from venue_engine import (BookingEngine, Journal, NeedAuth, PAGE_CHECK_CUTOFF_SECONDS, PAGE_CHECK_LEAD_SECONDS,
                           PENDING, Stopped, account_tag)
 from venue_session import DingTalkSessionSource, SessionError, SessionRefresher, SessionRefreshTimeout, open_login
@@ -95,8 +98,26 @@ class Supervisor:
         self.login_attempted = False
         self.restart_attempted = False
         self.rejected_tokens = set()
+        self.history = History(self.root)
+        self.run_id = None
+        self.history_started = False
+        self.history_warning = False
+
+    def write_history(self, action, *args):
+        try:
+            getattr(self.history, action)(*args)
+            return True
+        except (OSError, sqlite3.Error, ValueError):
+            if not self.history_warning:
+                self.history_warning = True
+                self.publish({"event": "log", "message": "抢场历史暂时无法写入，请检查本机存储"})
+            return False
 
     def emit(self, event):
+        if self.history_started:
+            self.write_history("record", self.run_id, event)
+        if event["event"] in ("request", "attempt", "check"):
+            return
         self.publish(event)
         if "clock_offset_ms" in event:
             self.clock_offset = event["clock_offset_ms"] / 1000
@@ -277,139 +298,168 @@ class Supervisor:
             raise
 
     def run(self, mode="run"):
+        with ExitStack() as active:
+            if mode != "run":
+                return self._run(mode, active)
+            self.run_id = uuid4().hex
+            result = "INTERRUPTED"
+            try:
+                result = self._run(mode, active)
+                return result
+            finally:
+                if not self.history_started:
+                    self.history_started = self.write_history("start", self.run_id, self.config)
+                if self.history_started:
+                    # Retain the run lock until the final state is visible to recovery.
+                    self.write_history("finish", self.run_id, result, self.config.target_date)
+
+    def _run(self, mode, active):
         try:
             self.config.validate()
-            with RunLock(self.root):
-                session = self.read_session()
-                if mode in ("refresh", "restart"):
-                    if mode == "restart":
-                        original = session
-                        try:
-                            session = self.refresh(session, time.time(), "MANUAL_RESTART")
-                        except SessionRefreshTimeout:
-                            session = self.read_session()
-                        if session is not None and original is not None and account_tag(session) != account_tag(original):
-                            raise SessionError("钉钉账号已变化，请切回原账号")
-                    self.check_login(session)
-                    message = "钉钉已重启，场馆登录核验通过" if mode == "restart" else "当前场馆登录有效，可启动定时抢约"
-                    self.emit({"event": "result", "state": "VERIFIED", "message": message})
-                    return "VERIFIED"
-                prior = Journal.for_date(self.root, self.config.target_date).data if mode == "run" else {}
-                expected = prior.get("account") if prior.get("state") in PENDING else None
+            active.enter_context(RunLock(self.root))
+            if self.run_id:
+                self.write_history("recover")
+                self.write_history("import_legacy")
+                self.history_started = self.write_history("start", self.run_id, self.config)
+            session = self.read_session()
+            if mode in ("refresh", "restart"):
+                if mode == "restart":
+                    original = session
+                    try:
+                        session = self.refresh(session, time.time(), "MANUAL_RESTART")
+                    except SessionRefreshTimeout:
+                        session = self.read_session()
+                    if session is not None and original is not None and account_tag(session) != account_tag(original):
+                        raise SessionError("钉钉账号已变化，请切回原账号")
+                self.check_login(session)
+                message = "钉钉已重启，场馆登录核验通过" if mode == "restart" else "当前场馆登录有效，可启动定时抢约"
+                self.emit({"event": "result", "state": "VERIFIED", "message": message})
+                return "VERIFIED"
+            prior = Journal.for_date(self.root, self.config.target_date).data if mode == "run" else {}
+            expected = prior.get("account") if prior.get("state") in PENDING else None
+            if session is None:
+                if mode == "preview":
+                    raise SessionError("请先在钉钉登录并打开场馆速约，再运行只读演练")
+                if self.config.auto_refresh and time.time() < self.config.release_epoch() - PAGE_CHECK_CUTOFF_SECONDS:
+                    try:
+                        reason = "PAGE_CHECK" if self.restart_due() else "NO_SESSION"
+                        session = self.refresh(None, time.time(), reason)
+                    except SessionError:
+                        pass
                 if session is None:
-                    if mode == "preview":
-                        raise SessionError("请先在钉钉登录并打开场馆速约，再运行只读演练")
-                    if self.config.auto_refresh and time.time() < self.config.release_epoch() - PAGE_CHECK_CUTOFF_SECONDS:
-                        try:
-                            reason = "PAGE_CHECK" if self.restart_due() else "NO_SESSION"
-                            session = self.refresh(None, time.time(), reason)
-                        except SessionError:
-                            pass
-                    if session is None:
-                        session = self.wait_for_login(expected, "NO_SESSION")
-                if expected and account_tag(session) != expected:
-                    session = self.wait_for_login(expected, "ACCOUNT_CHANGED")
-                expected = account_tag(session)
-                # This is a non-secret immutable task snapshot shared with restarted workers.
-                snapshot = self.root / "run-api-config.json"
-                self.config.save(snapshot)
-                crash_restarts = 0
-                while not self.stop_event.is_set():
-                    env = os.environ.copy()
-                    env["PYTHONUTF8"] = "1"
-                    env["HDU_VENUE_WORKER"] = "1"
-                    env["HDU_VENUE_ACCOUNT"] = expected
-                    env["HDU_VENUE_TOKEN_TAG"] = hashlib.sha256(session.token.encode()).hexdigest()
-                    env["HDU_VENUE_PAGE_CHECK"] = "1" if self.config.auto_refresh and not self.restart_attempted else "0"
-                    executable = Path(sys.executable)
-                    if executable.name.lower() == "pythonw.exe":
-                        executable = executable.with_name("python.exe")
-                    command = [str(executable)]
-                    if not getattr(sys, "frozen", False):
-                        entry = Path(sys.argv[0]).name
-                        if entry != "venue_desktop.py":
-                            entry = "venue_assistant.py"
-                        command.extend(["-u", str(Path(__file__).with_name(entry))])
-                    command.extend(["--worker", "--config", str(snapshot), "--mode", mode,
-                                    "--state-dir", str(self.root)])
-                    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-                    self.child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                                  text=True, encoding="utf-8", env=env, creationflags=flags, bufsize=1)
-                    messages = queue.Queue()
+                    session = self.wait_for_login(expected, "NO_SESSION")
+            if expected and account_tag(session) != expected:
+                session = self.wait_for_login(expected, "ACCOUNT_CHANGED")
+            expected = account_tag(session)
+            # This is a non-secret immutable task snapshot shared with restarted workers.
+            snapshot = self.root / "run-api-config.json"
+            self.config.save(snapshot)
+            crash_restarts = 0
+            while not self.stop_event.is_set():
+                env = os.environ.copy()
+                env["PYTHONUTF8"] = "1"
+                env["HDU_VENUE_WORKER"] = "1"
+                if self.run_id:
+                    env["HDU_VENUE_RUN_ID"] = self.run_id
+                env["HDU_VENUE_ACCOUNT"] = expected
+                env["HDU_VENUE_TOKEN_TAG"] = hashlib.sha256(session.token.encode()).hexdigest()
+                env["HDU_VENUE_PAGE_CHECK"] = "1" if self.config.auto_refresh and not self.restart_attempted else "0"
+                executable = Path(sys.executable)
+                if executable.name.lower() == "pythonw.exe":
+                    executable = executable.with_name("python.exe")
+                command = [str(executable)]
+                if not getattr(sys, "frozen", False):
+                    if sys.platform == "darwin":
+                        command.extend(["-B", "-E", "-s"])
+                    entry = Path(sys.argv[0]).name
+                    if entry != "venue_desktop.py":
+                        entry = "venue_assistant.py"
+                    command.extend(["-u", str(Path(__file__).with_name(entry))])
+                command.extend(["--worker", "--config", str(snapshot), "--mode", mode,
+                                "--state-dir", str(self.root)])
+                flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+                self.child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                              text=True, encoding="utf-8", env=env, creationflags=flags, bufsize=1)
+                messages = queue.Queue()
 
-                    def collect(stream, kind):
-                        try:
-                            for line in stream:
-                                messages.put((kind, line))
-                        finally:
-                            stream.close()
+                def collect(stream, kind):
+                    try:
+                        for line in stream:
+                            messages.put((kind, line))
+                    finally:
+                        stream.close()
 
-                    readers = [threading.Thread(target=collect, args=(self.child.stdout, "stdout"), daemon=True),
-                               threading.Thread(target=collect, args=(self.child.stderr, "stderr"), daemon=True)]
-                    for thread in readers:
-                        thread.start()
-                    required_until = time.time() + 180
-                    last_result = None
-                    auth_reason = "AUTH"
-                    stop_sent = None
-                    while True:
-                        if self.restart_login.is_set() and not self.stop_event.is_set():
-                            self.restart_login.clear()
-                            remaining = self.config.release_epoch() - (time.time() + self.clock_offset)
-                            if remaining > PAGE_CHECK_CUTOFF_SECONDS:
-                                try:
-                                    self.child.stdin.write("restart-login\n")
-                                    self.child.stdin.flush()
-                                except (OSError, ValueError):
-                                    self.restart_login.set()
-                        if self.stop_event.is_set() and stop_sent is None:
-                            stop_sent = time.perf_counter()
+                readers = [threading.Thread(target=collect, args=(self.child.stdout, "stdout"), daemon=True),
+                           threading.Thread(target=collect, args=(self.child.stderr, "stderr"), daemon=True)]
+                for thread in readers:
+                    thread.start()
+                required_until = time.time() + 180
+                last_result = None
+                auth_reason = "AUTH"
+                stop_sent = None
+                while True:
+                    if self.restart_login.is_set() and not self.stop_event.is_set():
+                        self.restart_login.clear()
+                        remaining = self.config.release_epoch() - (time.time() + self.clock_offset)
+                        if remaining > PAGE_CHECK_CUTOFF_SECONDS:
                             try:
-                                self.child.stdin.write("stop\n")
+                                self.child.stdin.write("restart-login\n")
                                 self.child.stdin.flush()
                             except (OSError, ValueError):
-                                pass
-                        if stop_sent is not None and self.child.poll() is None and time.perf_counter() - stop_sent > 10:
-                            self.child.terminate()  # pending writes were journaled before dispatch
+                                self.restart_login.set()
+                    if self.stop_event.is_set() and stop_sent is None:
+                        stop_sent = time.perf_counter()
                         try:
-                            kind, line = messages.get(timeout=0.1)
-                        except queue.Empty:
-                            if self.child.poll() is not None and all(not t.is_alive() for t in readers) and messages.empty():
-                                break
-                            continue
-                        if kind == "stderr":
-                            # Never forward raw tracebacks or library responses containing secrets.
-                            self.log("执行进程报告内部异常，将依据运行记录核对结果")
-                            continue
-                        try:
-                            event = json.loads(line)
-                        except ValueError:
-                            continue
-                        if event.get("event") == "auth_required":
-                            required_until = float(event["required_until"])
-                            auth_reason = event.get("reason", "AUTH")
-                        if event.get("event") in ("result", "preview"):
-                            last_result = event.get("state", "PREVIEW")
-                        self.emit(event)
-                    code = self.child.wait()
-                    self.child.stdin.close()
-                    self.child = None
-                    if self.stop_event.is_set():
-                        self.emit({"event": "result", "state": "STOPPED", "message": "已停止；如有待核对操作，记录已保留"})
-                        return "STOPPED"
-                    if code == AUTH_EXIT:
-                        if mode == "preview":
-                            raise SessionError("只读演练无法确认登录，请点击「检查登录」")
-                        if auth_reason in ("PAGE_CHECK", "MANUAL_RESTART"):
-                            session = self.page_check_before_release(session, expected, required_until, auth_reason)
-                        else:
-                            session = self.restore_login(session, expected, required_until, auth_reason)
+                            self.child.stdin.write("stop\n")
+                            self.child.stdin.flush()
+                        except (OSError, ValueError):
+                            pass
+                    if stop_sent is not None and self.child.poll() is None and time.perf_counter() - stop_sent > 10:
+                        self.child.terminate()  # pending writes were journaled before dispatch
+                    try:
+                        kind, line = messages.get(timeout=0.1)
+                    except queue.Empty:
+                        if self.child.poll() is not None and all(not t.is_alive() for t in readers) and messages.empty():
+                            break
                         continue
-                    if code != 0 and last_result is None and mode == "run" and crash_restarts < 1:
-                        crash_restarts += 1
-                        self.log("执行进程意外退出，重启一次并优先核对运行记录")
+                    if kind == "stderr":
+                        # Never forward raw tracebacks or library responses containing secrets.
+                        self.log("执行进程报告内部异常，将依据运行记录核对结果")
                         continue
-                    return last_result or ("ERROR" if code else "DONE")
+                    try:
+                        event = json.loads(line)
+                    except ValueError:
+                        continue
+                    if event.get("event") == "auth_required":
+                        required_until = float(event["required_until"])
+                        auth_reason = event.get("reason", "AUTH")
+                    if event.get("event") in ("result", "preview"):
+                        last_result = event.get("state", "PREVIEW")
+                    self.emit(event)
+                code = self.child.wait()
+                self.child.stdin.close()
+                self.child = None
+                if code not in (0, AUTH_EXIT) and last_result is None:
+                    self.emit({"event": "worker", "phase": "worker", "code": "WORKER_EXIT", "exit_code": code})
+                if self.stop_event.is_set():
+                    self.emit({"event": "result", "state": "STOPPED", "message": "已停止；如有待核对操作，记录已保留"})
+                    return "STOPPED"
+                if code == AUTH_EXIT:
+                    if mode == "preview":
+                        raise SessionError("只读演练无法确认登录，请点击「检查登录」")
+                    if auth_reason in ("PAGE_CHECK", "MANUAL_RESTART"):
+                        session = self.page_check_before_release(session, expected, required_until, auth_reason)
+                    else:
+                        session = self.restore_login(session, expected, required_until, auth_reason)
+                    continue
+                if code != 0 and last_result is None and mode == "run" and crash_restarts < 1:
+                    crash_restarts += 1
+                    self.log("执行进程意外退出，重启一次并优先核对运行记录")
+                    continue
+                if code != 0 and last_result is None and mode == "run":
+                    self.emit({"event": "result", "state": "INTERRUPTED", "message": "执行进程异常退出，请查看抢场历史"})
+                    return "INTERRUPTED"
+                return last_result or ("ERROR" if code else "DONE")
         except LoginWindowEnded:
             self.emit({"event": "result", "state": "EXPIRED", "message": "等待登录期间放号窗口已结束，请核对已有预约"})
             return "EXPIRED"
@@ -419,7 +469,8 @@ class Supervisor:
             return "STOPPED"
         except (SessionError, RuntimeError, ValueError, OSError, ApiError) as error:
             # These are our own sanitized operational errors, never raw HTTP bodies.
-            self.emit({"event": "result", "state": "ERROR", "message": str(error)})
+            code = error.code if isinstance(error, ApiError) else "AUTH" if isinstance(error, SessionError) else "INTERNAL"
+            self.emit({"event": "result", "state": "ERROR", "code": code, "message": str(error)})
             return "ERROR"
         finally:
             if self.child is not None:
@@ -449,8 +500,11 @@ def worker_main(config, root, mode):
 
     threading.Thread(target=monitor_parent, daemon=True).start()
 
+    emit_lock = threading.Lock()
+
     def emit(event):
-        print(json.dumps(event, ensure_ascii=False), flush=True)
+        with emit_lock:
+            print(json.dumps({**event, "recorded_at": history_now()}, ensure_ascii=False), flush=True)
 
     api = engine = journal = None
     try:
@@ -473,9 +527,12 @@ def worker_main(config, root, mode):
             return AUTH_EXIT
         api = VenueApi.connect(session, config)
         journal = Journal.for_date(root, config.target_date)
+        journal.run_id = os.environ.get("HDU_VENUE_RUN_ID") if mode == "run" else None
         engine = BookingEngine(config, session, api, journal, emit, stop, read_session=source.read,
                                page_check=os.environ.get("HDU_VENUE_PAGE_CHECK") == "1",
                                restart_requested=restart_requested)
+        if journal.run_id:
+            api.reader.observe = api.writer.observe = engine.observe_request
         with TimerResolution():
             engine.run(dry=mode == "preview")
         return 0
@@ -497,13 +554,13 @@ def worker_main(config, root, mode):
             except NeedAuth as required:
                 emit({"event": "auth_required", "reason": required.reason, "required_until": required.required_until})
                 return AUTH_EXIT
-        emit({"event": "result", "state": "ERROR", "message": str(error)})
+        emit({"event": "result", "state": "ERROR", "code": error.code, "message": str(error)})
         return 1
     except (SessionError, ValueError, RuntimeError) as error:
         emit({"event": "result", "state": "ERROR", "message": str(error)})
         return 1
     except Exception:
-        emit({"event": "result", "state": "ERROR", "message": "执行进程内部异常；已保留运行记录，请先核对订单"})
+        emit({"event": "result", "state": "ERROR", "code": "INTERNAL", "message": "执行进程内部异常；已保留运行记录，请先核对订单"})
         return 1
     finally:
         if engine is not None and engine.poller is not None:

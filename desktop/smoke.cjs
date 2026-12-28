@@ -14,8 +14,8 @@ const options = {
   env: { ...process.env, HDU_DESKTOP_TEST_UI: uiData },
   timeout: 20000,
 }
-if (packaged) options.env.PATH = join(process.env.SystemRoot, 'System32')
-if (packaged && homeOnly) options.env.LOCALAPPDATA = mkdtempSync(join(tmpdir(), 'hdu-home-test-'))
+if (packaged) options.env.PATH = process.platform === 'darwin' ? '/usr/bin:/bin' : join(process.env.SystemRoot, 'System32')
+if (packaged && homeOnly) options.env.HDU_DESKTOP_TEST_STATE = mkdtempSync(join(tmpdir(), 'hdu-home-test-'))
 
 const phase = (page, label) => page.waitForFunction(value => document.querySelector('#phase').textContent === value, label)
 const error = (page, id) => page.locator('#' + id).textContent()
@@ -24,6 +24,7 @@ async function launch(overrides = {}) {
   const app = await electron.launch({ ...options, ...overrides })
   try {
     const page = await app.firstWindow()
+    page.setDefaultTimeout(15000)
     page.on('pageerror', error => console.error(error.stack))
     await page.locator('#start:enabled').waitFor()
     assert.equal(await page.title(), '杭电羽毛球助手')
@@ -74,10 +75,18 @@ async function main() {
       assert.deepEqual(savedCourtOrder.slice(0, 2), ['7', '6'])
       await page.locator('#earliest-start-value').click()
       await page.getByRole('button', { name: '14:00', exact: true }).click()
+      await page.getByRole('switch', { name: '性价比模式' }).check()
+      await page.locator('#window_start').fill('08:00')
+      await page.locator('#window_end').fill('10:00')
+      await page.locator('#courts').waitFor({ state: 'hidden' })
       await page.locator('#save').click()
       await phase(page, '配置已保存')
       await app.close()
       ;({ app, page } = await launch())
+      assert.equal(await page.locator('#selection_mode').isChecked(), true)
+      assert.equal(await page.locator('#window_start').inputValue(), '08:00')
+      assert.equal(await page.locator('#window_end').inputValue(), '10:00')
+      await page.locator('#selection_mode').press('Space')
       assert.equal(await error(page, 'earliest-start-value'), '14:00')
       assert.deepEqual(await page.locator('#courts li').allTextContents(), savedCourtOrder)
       console.log(JSON.stringify({ version: await app.evaluate(({app}) => app.getVersion()),
@@ -85,6 +94,32 @@ async function main() {
       return
     }
     if (!packaged) {
+      const toggle = page.getByRole('switch', { name: '性价比模式' })
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      const box = await toggle.boundingBox()
+      const x = box.x + 10, y = box.y + box.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + 20, y, { steps: 4 })
+      await page.mouse.up()
+      assert.equal(await toggle.isChecked(), true)
+      assert.equal(await page.locator('#priority-settings').evaluate(el => el.inert), true)
+      await page.locator('#priority-settings').waitFor({ state: 'hidden' })
+      await toggle.click()
+      await toggle.click()
+      await page.locator('#priority-settings').waitFor({ state: 'hidden' })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await toggle.uncheck()
+      assert.equal(await page.locator('#priority-settings').evaluate(el => el.getAnimations().length), 0)
+      assert.equal(await page.locator('#window_start').isDisabled(), true)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.locator('#open-history').click()
+      const history = page.locator('#booking-history')
+      await history.getByText('预提交读取响应超时，查单未确认', { exact: true }).waitFor()
+      await history.getByText('2026-11-28 · 待核对').click()
+      await history.getByText('尝试 1 · 6 号场 17:00–19:00').click()
+      await history.getByText('预提交 · 读取响应超时 · 2010.00 ms', { exact: false }).waitFor()
+      await history.getByRole('button', { name: '关闭' }).click()
       await page.locator('#notice-expand:visible').click()
       assert.equal(await page.locator('#notice-expand').getAttribute('aria-expanded'), 'true')
       await page.locator('#notice-expand').click()
@@ -122,6 +157,8 @@ async function main() {
       await page.clock.fastForward(61000)
       await phase(page, '就绪')
       assert.equal(await error(page, 'bulletin-body'), bulletin)
+      const upcoming = await page.evaluate(async () => (await window.venue.load()).data.releaseEpoch)
+      await page.clock.setSystemTime(new Date(upcoming - 3600000))
       await page.locator('#start').click()
       await phase(page, '等待放号')
       await page.locator('#restart-dingtalk').click()
@@ -260,7 +297,7 @@ async function main() {
       await page.mouse.move(...reverseStart)
       await page.mouse.up()
       assert.deepEqual(await currentOrder(), beforeDrag)
-      await page.waitForFunction(() => !document.querySelector('.court-settling'))
+      await page.waitForFunction(() => !document.getAnimations().some(animation => animation.effect?.target?.closest('#courts')))
       await move(6, 7)
       assert.equal((await currentOrder())[1], '6')
       await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -289,7 +326,7 @@ async function main() {
     const count = await error(page, 'candidate-count')
     await app.close()
     const disposable = mkdtempSync(join(tmpdir(), 'hdu-config-test-'))
-    const isolated = { env: { ...options.env, LOCALAPPDATA: disposable, HDU_DESKTOP_TEST_UI: join(disposable, 'ui') } }
+    const isolated = { env: { ...options.env, HDU_DESKTOP_TEST_STATE: disposable, HDU_DESKTOP_TEST_UI: join(disposable, 'ui') } }
     ;({ app, page } = await launch(isolated))
     await page.locator('#min_minutes').fill('75')
     await page.locator('#save').click()

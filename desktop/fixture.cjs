@@ -7,6 +7,7 @@ module.exports = class Fixture extends EventEmitter {
     super()
     const date = new Date(Date.now() + (48 + 8) * 3600000).toISOString().slice(0, 10)
     this.config = { target_date: date, earliest_start: '10:00', min_minutes: 60, max_minutes: 120,
+      selection_mode: 'priority', window_start: '17:00', window_end: '19:00',
       court_priority: [6, 7, 5, 8, 1, 2, 3, 4, 9, 10, 11, 12], release_days_before: 2,
       release_time: '20:00', release_override: '', auto_refresh: true }
     this.timers = []
@@ -20,6 +21,16 @@ module.exports = class Fixture extends EventEmitter {
   }
 
   async call(action, config, mode) {
+    if (action === 'history') return {
+      more: false,
+      runs: [{ id: 'example', target_date: '2026-11-28', state: 'UNKNOWN',
+        summary: '预提交读取响应超时，查单未确认' }],
+    }
+    if (action === 'historyDetails') return {
+      more: false,
+      events: [{ seq: 1, time: '2026-11-26T20:00:02.010+08:00', attempt_id: 'example-attempt',
+        candidate: { site_id: 6, start: '17:00', end: '19:00' }, detail: '预提交 · 读取响应超时 · 2010.00 ms' }],
+    }
     if (action === 'openVenueLogin') return {}
     if (action === 'restartDingTalk') return {}
     if (action === 'load') this.config.target_date = new Date(Date.now() + 56 * 3600000).toISOString().slice(0, 10)

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import threading
 import time
+from uuid import uuid4
 
 from venue_api import ApiError, Candidate, CHINA, Config, ServerClock, Snapshot, atomic_json, minute, sort_key
 from venue_session import MissingSession, SessionError
@@ -34,8 +35,15 @@ def account_tag(session):
     return hashlib.sha256(session.openid.encode()).hexdigest()
 
 
-def policy_tag(config):
+def policy_tag(config, *, legacy=False):
     settings = asdict(config)
+    settings.pop("selection_seed")
+    if config.selection_mode == "priority":
+        for field in ("selection_mode", "window_start", "window_end"):
+            settings.pop(field)
+    elif not legacy:
+        for field in ("court_priority", "earliest_start", "min_minutes", "max_minutes"):
+            settings.pop(field)
     for key in ("storage_path", "auto_refresh", "refresh_attempts", "refresh_timeout_seconds"):
         settings.pop(key, None)
     return hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
@@ -73,6 +81,7 @@ class Journal:
 
     def __init__(self, path):
         self.path = Path(path)
+        self.run_id = None
         self.data = {}
         if self.path.exists():
             try:
@@ -86,7 +95,7 @@ class Journal:
         same_task = (self.data.get("target_date") == config.target_date and self.data.get("venue_name") == config.venue_name
                      and self.data.get("account") == account_tag(session))
         if self.data.get("state") in PENDING:
-            if not same_task or self.data.get("policy") != policy_tag(config):
+            if not same_task or self.data.get("policy") not in (policy_tag(config), policy_tag(config, legacy=True)):
                 raise RuntimeError("仍有未核对的预约操作，不能切换账户、日期或配置后继续写入")
             return
         if same_task and self.data.get("state") == "SUCCESS":
@@ -98,6 +107,8 @@ class Journal:
 
     def save(self, state, candidate=None, **extra):
         self.data["state"] = state
+        if self.run_id:
+            self.data["run_id"] = self.run_id
         self.data["updated_at"] = datetime.now(CHINA).isoformat()
         if candidate is not None:
             self.data["candidate"] = candidate.summary()
@@ -136,10 +147,16 @@ class Poller:
                         else self.config.normal_poll_seconds if delta < 0 else self.config.late_poll_seconds)
             try:
                 current = Snapshot(self.metadata, self.api.situation(self.config))
+                current.ranking_ready = threading.Event()
                 with self.lock:
                     self.latest, self.error = current, None
                     self.revision += 1
                     self.updated = time.perf_counter()
+                # Publish the raw revision first: A can validate its precomputed slot while B ranks it.
+                try:
+                    current.ranked = current.candidates(self.config, now_epoch=self.clock.now())
+                finally:
+                    current.ranking_ready.set()
             except ApiError as error:
                 with self.lock:
                     self.error = error
@@ -164,9 +181,29 @@ class BookingEngine:
         self.snapshot = None
         self.blocked = {}
         self.own_orders = []
+        self.attempt_id = None
+        self.attempt_candidate = None
+        self.checking_orders = False
+        self.lane = None
+        self.revision = 0
+        self.handoff = None
+        self.conflicted_slots = {}
 
     def log(self, message, **extra):
         self.emit({"event": "log", "message": message, **extra})
+
+    def trace(self, event, phase, **fields):
+        self.emit({"event": event, "phase": phase, "attempt_id": self.attempt_id, **fields})
+
+    def observe_request(self, endpoint, status, code, elapsed):
+        phase = {"creat_book_info": "prepare", "creat_order": "commit", "cancel_book": "cleanup",
+                 "post_site_situation": "availability", "post_venue_info": "metadata",
+                 "post_server_time": "clock", "post_order_info": "reconcile" if self.checking_orders else "orders"}.get(endpoint)
+        if phase in ("prepare", "commit", "cleanup", "reconcile") or (phase and code != "OK"):
+            attempt = self.attempt_id if phase in ("prepare", "commit", "cleanup", "reconcile") else None
+            self.emit({"event": "request", "phase": phase, "code": code, "attempt_id": attempt,
+                       "candidate": self.attempt_candidate if attempt else None,
+                       "http_status": status, "elapsed_ms": elapsed})
 
     def check_stop(self):
         if self.stop_event.is_set():
@@ -278,21 +315,48 @@ class BookingEngine:
         detail = order_summary(order)
         self.journal.save("SUCCESS", order=detail)
         self.emit({"event": "result", "state": "SUCCESS", "existing": existing, "order": detail,
+                   "elapsed_ms": max(0, (self.clock.now() - self.config.release_epoch()) * 1000) if not existing else None,
                    "message": "已有该日场馆预约，已停止" if existing else "预约成功；请立即在钉钉完成同行邀请，页面规则为 10 分钟内至少邀请 1 人"})
         return "SUCCESS"
 
-    def reconcile(self):
+    def matches_pending_order(self, order):
+        candidate = self.journal.data.get("candidate") or {}
+        number = order.get("order_num")
+        return (same_day_venue(order, self.config) and bool(number)
+                and str(number) not in self.journal.data.get("baseline", [])
+                and candidate.get("site_id") is not None
+                and str(order.get("site_id")) == str(candidate["site_id"])
+                and bool(candidate.get("start")) and order.get("start_time") == candidate["start"]
+                and bool(candidate.get("end")) and order.get("end_time") == candidate["end"])
+
+    def reconcile(self, initial_orders=None):
         # Read-only retries are safe; an empty list never proves a write failed.
         if self.poller:
             self.poller.stop()
-        for delay in (0, 0.2, 0.5):
-            if delay:
-                time.sleep(delay)  # finish result reconciliation even after Stop
-            try:
-                orders = self.orders()
-            except ApiError:
+        # Space read-only checks across delayed order visibility. Each slot permits one request.
+        started = self.clock.now()
+        retry_from = started
+        for offset in (0, 2, 6, 12):
+            due = started + offset
+            if due < retry_from:
                 continue
-            matches = [o for o in orders if same_day_venue(o, self.config)]
+            self.wait(max(0, due - self.clock.now()))
+            self.check_stop()
+            try:
+                self.checking_orders = True
+                orders = initial_orders if offset == 0 and initial_orders is not None else self.api.orders(self.session)
+            except ApiError as error:
+                if error.kind == "AUTH":
+                    raise NeedAuth(self.auth_requirement()) from None
+                if error.kind == "RATE":
+                    retry_from = self.clock.now() + error.retry_after
+                if error.kind not in ("RATE", "UNCERTAIN"):
+                    break
+                continue
+            finally:
+                self.checking_orders = False
+            matches = [o for o in orders if self.matches_pending_order(o)]
+            self.trace("check", "reconcile", code="MATCH" if matches else "NO_MATCH")
             if matches:
                 return self.success(matches[0])
         self.journal.save("UNKNOWN")
@@ -301,15 +365,26 @@ class BookingEngine:
 
     def recover(self, orders):
         state = self.journal.data["state"]
+        if state in PENDING and "candidate" in self.journal.data:
+            self.attempt_id = (self.journal.data.get("attempt_id")
+                               if self.journal.data.get("run_id") == self.journal.run_id else None) or uuid4().hex
+            self.attempt_candidate = self.journal.data["candidate"]
+            self.trace("attempt", "reconcile", candidate=self.attempt_candidate)
         matching = [o for o in orders if same_day_venue(o, self.config)]
         if matching:
-            return self.success(matching[0], existing=state not in PENDING)
+            if state not in PENDING:
+                return self.success(matching[0], existing=True)
+            confirmed = next((o for o in matching if self.matches_pending_order(o)), None)
+            if confirmed:
+                return self.success(confirmed)
+            self.journal.save("UNKNOWN")
+            return self.reconcile(orders)
         if state == "SUCCESS":
-            self.emit({"event": "result", "state": "SUCCESS", "order": self.journal.data.get("order", {}),
+            self.emit({"event": "result", "state": "SUCCESS", "existing": True, "order": self.journal.data.get("order", {}),
                        "message": "本任务已有成功记录，保留防重复保护；请在钉钉核对"})
             return "SUCCESS"
         if state in PENDING and state != "PREPARED":
-            return self.reconcile()
+            return self.reconcile(orders)
         if state == "PREPARED":
             candidate = candidate_from(self.journal.data["candidate"])
             self.log("恢复已确认的临时占用；先核对订单，再继续原阶段")
@@ -343,6 +418,7 @@ class BookingEngine:
             raise NeedAuth(self.auth_requirement()) from None
 
     def cleanup(self, candidate):
+        self.attempt_candidate = candidate.summary()
         while True:
             self.check_stop()
             self.journal.save("CLEANUP_SENT", candidate, resume="cleanup")
@@ -355,11 +431,13 @@ class BookingEngine:
                     self.wait(error.retry_after)
                     continue
                 self.journal.save("UNKNOWN")
+                self.trace("check", "cleanup", code=error.code)
                 self.log("释放临时占用的结果待核对", phase="cleanup", reason=error.kind)
                 raise ApiError("UNCERTAIN", "临时占用释放结果未确认") from None
         self.journal.save("READY", resume="")
 
     def commit(self, candidate):
+        self.attempt_candidate = candidate.summary()
         while True:
             self.check_stop()
             if self.clock.now() >= self.finalize_deadline:
@@ -383,6 +461,7 @@ class BookingEngine:
                     return None
                 else:
                     self.journal.save("UNKNOWN")
+                    self.trace("check", "commit", code=error.code)
                     self.log("提交订单的结果待核对", phase="commit", reason=error.kind)
                     return self.reconcile()
             else:
@@ -392,6 +471,7 @@ class BookingEngine:
                         and order.get("start_time") == candidate.start and order.get("end_time") == candidate.end:
                     return self.success(order)
                 self.journal.save("UNKNOWN")
+                self.trace("check", "commit", code="SCHEMA")
                 self.log("订单回执与预期不符，核对我的预约", phase="commit", reason="SCHEMA")
                 return self.reconcile()
 
@@ -399,13 +479,31 @@ class BookingEngine:
         self.check_stop()
         if self.clock.now() >= self.end_epoch:
             return None
-        self.journal.save("PREPARE_SENT", candidate, resume="prepare")
+        self.attempt_id = uuid4().hex
+        self.attempt_candidate = candidate.summary()
+        self.journal.save("PREPARE_SENT", candidate, resume="prepare", attempt_id=self.attempt_id)
         if self.stop_event.is_set() or self.clock.now() >= self.end_epoch:
             # No request has been dispatched yet; the outcome is still known.
             self.journal.save("READY", resume="")
             self.check_stop()
             return None
+        if self.poller is not None:
+            fresh, error, revision, _ = self.poller.view()
+            if error and error.kind in ("AUTH", "RATE", "SCHEMA", "LIMIT"):
+                self.journal.save("READY", resume="")
+                if error.kind == "AUTH":
+                    raise NeedAuth(self.auth_requirement())
+                raise error
+            if revision != self.revision:
+                self.revision = revision
+                if not self.opening_valid(candidate, fresh):
+                    self.journal.save("READY", resume="")
+                    return None
+                self.snapshot = fresh
         try:
+            self.trace("attempt", "prepare", candidate=self.attempt_candidate, lane=self.lane,
+                       revision=self.revision, reason=self.handoff)
+            self.handoff = None
             body = self.api.prepare(candidate.payload(self.session, self.config))
         except ApiError as error:
             if error.kind in ("AUTH", "RATE", "CONFLICT", "NOT_RELEASED", "LIMIT", "REJECTED"):
@@ -415,18 +513,24 @@ class BookingEngine:
                     return None
                 raise
             self.journal.save("UNKNOWN")
+            self.trace("check", "prepare", code=error.code)
             self.log("预提交结果待核对", phase="prepare", reason=error.kind)
             return self.reconcile()
         conflicts, available = body.get("conflict_times"), body.get("available_times")
         if not isinstance(conflicts, list) or not isinstance(available, list) \
                 or any(type(n) is not int or n not in candidate.indices for n in conflicts + available) \
-                or set(conflicts) & set(available):
+                or len(conflicts) + len(available) != len(candidate.indices) \
+                or set(conflicts + available) != set(candidate.indices):
             self.journal.save("UNKNOWN")
+            self.trace("check", "prepare", code="SCHEMA")
             self.log("预提交回执与预期不符，核对我的预约", phase="prepare", reason="SCHEMA")
             return self.reconcile()
         if not conflicts:
             self.mark_prepared(candidate, resume="commit")
             return self.commit(candidate)
+        self.trace("check", "prepare", code="CONFLICT")
+        self.conflicted_slots[candidate.site_id] = (
+            self.revision, set(conflicts) | self.rejected_indices(candidate.site_id))
         self.blocked[candidate.key] = time.perf_counter() + 1
         if not available:
             self.journal.save("READY", resume="")
@@ -439,7 +543,7 @@ class BookingEngine:
             return None
         best = remaining[0]
         latest, _, _, updated = self.poller.view() if self.poller else (None, None, 0, 0)
-        if latest is not None and time.perf_counter() - updated < 0.5:
+        if self.config.selection_mode != "value" and latest is not None and time.perf_counter() - updated < 0.5:
             alternatives = [c for c in self.candidates(latest)
                             if not (c.site_id == candidate.site_id and set(c.indices) & set(candidate.indices))]
             if alternatives and sort_key(alternatives[0], self.config) < sort_key(best, self.config):
@@ -450,8 +554,20 @@ class BookingEngine:
         self.journal.save("PREPARED", best, resume="commit")
         return self.commit(best)
 
-    def candidates(self, snapshot):
-        result = snapshot.candidates(self.config, now_epoch=self.clock.now())
+    def rejected_indices(self, site_id):
+        revision, indices = self.conflicted_slots.get(site_id, (-1, ()))
+        return indices if revision == self.revision else set()
+
+    def iter_candidates(self, snapshot):
+        now_epoch = self.clock.now()
+        result = snapshot.ranked
+        if result is None:
+            result = snapshot.candidates(self.config, now_epoch=now_epoch)
+        current = datetime.fromtimestamp(now_epoch, CHINA)
+        today = current.date().isoformat()
+        if self.config.target_date < today:
+            return
+        cutoff = current.strftime("%H:%M") if self.config.target_date == today else ""
         # Any existing booking at the same time (including another sport) blocks it.
         occupied = []
         for order in self.own_orders:
@@ -461,8 +577,38 @@ class BookingEngine:
                 except (KeyError, ValueError):
                     raise ApiError("SCHEMA", "本人订单时段格式不兼容") from None
         now = time.perf_counter()
-        return [c for c in result if self.blocked.get(c.key, 0) <= now
-                and not any(minute(c.start) < end and start < minute(c.end) for start, end in occupied)]
+        for c in result:
+            if self.conflicted_slots and not self.rejected_indices(c.site_id).isdisjoint(c.indices):
+                continue
+            if c.start > cutoff and self.blocked.get(c.key, 0) <= now and not any(
+                    minute(c.start) < end and start < minute(c.end) for start, end in occupied):
+                yield c
+
+    def candidates(self, snapshot):
+        return list(self.iter_candidates(snapshot))
+
+    def select_ready(self, opening, snapshot):
+        if snapshot.ranking_ready is not None and not snapshot.ranking_ready.is_set():
+            if opening is not None and self.opening_valid(opening, snapshot):
+                return opening, "A"
+            return None, "B"
+        live = next(self.iter_candidates(snapshot), None)
+        if live is not None and opening is not None and opening.key == live.key:
+            return live, "A"
+        return live, "B"
+
+    def opening_valid(self, opening, snapshot):
+        if (not snapshot.sites.get(opening.site_id, set()).issuperset(opening.indices)
+                or any(snapshot.prices[i] != 0 for i in opening.indices)
+                or self.blocked.get(opening.key, 0) > time.perf_counter()
+                or not self.rejected_indices(opening.site_id).isdisjoint(opening.indices)):
+            return False
+        now = datetime.fromtimestamp(self.clock.now(), CHINA)
+        if (self.config.target_date, opening.start) <= (now.date().isoformat(), now.strftime("%H:%M")):
+            return False
+        return not any(str(o.get("order_date", ""))[:10] == self.config.target_date
+                       and minute(opening.start) < minute(o["end_time"])
+                       and minute(o["start_time"]) < minute(opening.end) for o in self.own_orders)
 
     def run(self, dry=False):
         self.config.validate()
@@ -506,13 +652,18 @@ class BookingEngine:
             self.log("接口可见天数与配置的放号偏移不同，继续按配置定时，以服务端实际开放结果为准",
                      days_can_appoint=metadata.get("days_can_appoint"), release_days_before=self.config.release_days_before)
         self.snapshot = Snapshot(metadata, self.read_retry(lambda: self.api.situation(self.config)))
+        self.snapshot.ranked = self.snapshot.candidates(self.config, now_epoch=self.clock.now())
+        opening = next(iter(self.candidates(self.snapshot)), None)
         self.poller = Poller(self.api, self.config, metadata, self.clock, self.snapshot)
         self.poller.start()
         self.log("连接已预热，开始余量监测；整点发送预提交", phase="ready")
         try:
             # Surface a rejected session during warmup, while there is time to sign in.
             while self.clock.now() < self.config.release_epoch():
-                _, error, _, _ = self.poller.view()
+                warm, error, _, _ = self.poller.view()
+                if warm is not self.snapshot and warm.ranked is not None:
+                    self.snapshot = warm
+                    opening = next(iter(self.candidates(warm)), None)
                 if error and error.kind == "AUTH":
                     raise NeedAuth(self.auth_requirement())
                 release = self.config.release_epoch()
@@ -531,7 +682,7 @@ class BookingEngine:
             not_released_logged = False
             while self.clock.now() < self.end_epoch:
                 self.check_stop()
-                latest, error, _, _ = self.poller.view()
+                latest, error, self.revision, _ = self.poller.view()
                 self.snapshot = latest
                 if error and error.kind in ("AUTH", "SCHEMA", "LIMIT"):
                     if error.kind == "AUTH":
@@ -540,11 +691,14 @@ class BookingEngine:
                 if error and error.kind == "RATE":
                     self.wait(min(max(error.retry_after, 0.1), max(0, self.end_epoch - self.clock.now())))
                     continue
-                choices = self.candidates(latest)
-                if not choices:
-                    self.wait(0.05)
+                chosen, self.lane = self.select_ready(opening, latest)
+                if chosen is None:
+                    if latest.ranking_ready is not None and latest.ranked is None:
+                        latest.ranking_ready.wait(0.05)
+                    else:
+                        self.wait(0.05)
                     continue
-                chosen = choices[0]
+                opening = None
                 self.log(f"尝试场地 {chosen.site_id}，{chosen.start}–{chosen.end}，{chosen.minutes} 分钟", phase="booking")
                 try:
                     result = self.prepare(chosen)
@@ -562,6 +716,7 @@ class BookingEngine:
                     raise
                 if result:
                     return result
+                self.handoff = "CONFLICT" if chosen.key in self.blocked else "RESELECT"
             if self.journal.data.get("state") == "PREPARED":
                 self.cleanup(candidate_from(self.journal.data["candidate"]))
             self.emit({"event": "result", "state": "NO_AVAILABILITY", "message": "本轮窗口结束，未取得预约"})

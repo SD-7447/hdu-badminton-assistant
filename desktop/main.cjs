@@ -4,14 +4,22 @@ const { EventEmitter } = require('node:events')
 const { createInterface } = require('node:readline')
 const { join, resolve } = require('node:path')
 const { pathToFileURL } = require('node:url')
-const { mkdirSync } = require('node:fs')
+const { accessSync, constants, mkdirSync } = require('node:fs')
 
 const origin = 'app://venue'
 const home = origin + '/index.html'
-const assets = new Set(['/index.html', '/style.css', '/renderer.js', '/court-order.js', '/date-time.js', '/mark.svg'])
-const state = join(process.env.LOCALAPPDATA || app.getPath('appData'), 'HDU Badminton Assistant')
+const assets = new Set(['/index.html', '/style.css', '/renderer.js', '/history.js', '/court-order.js', '/date-time.js', '/mark.svg'])
+const mac = process.platform === 'darwin'
+const state = (process.env.HDU_DESKTOP_TEST_UI && process.env.HDU_DESKTOP_TEST_STATE) ||
+  join((!mac && process.env.LOCALAPPDATA) || app.getPath('appData'), 'HDU Badminton Assistant')
 const fixture = !app.isPackaged && process.argv.includes('--fixture')
+const resources = app.isPackaged ? process.resourcesPath : join(__dirname, '.bundle')
+const backend = mac ? join(resources, 'python', 'bin', 'python3.12')
+  : join(resources, 'venue-engine', 'venue-engine.exe')
+const script = join(resources, 'venue-engine', 'venue_desktop.py')
+const certificates = join(resources, 'certifi', 'cacert.pem')
 const uiState = process.env.HDU_DESKTOP_TEST_UI || join(state, 'desktop')
+mkdirSync(state, { recursive: true })
 mkdirSync(uiState, { recursive: true })
 app.setPath('userData', uiState)
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
@@ -22,9 +30,14 @@ class Engine extends EventEmitter {
     this.requests = new Map()
     this.sequence = 0
     this.closing = false
-    const directory = app.isPackaged ? process.resourcesPath : join(__dirname, '.bundle')
-    const executable = join(directory, 'venue-engine', 'venue-engine.exe')
-    this.process = spawn(executable, ['--bridge', '--state-dir', state], {
+    if (mac) {
+      accessSync(backend, constants.X_OK)
+      for (const file of [script, certificates]) accessSync(file, constants.R_OK)
+    }
+    const args = mac ? ['-B', '-E', '-s', '-u', script] : []
+    this.process = spawn(backend, [...args, '--bridge', '--state-dir', state], {
+      env: mac ? { ...process.env, SSL_CERT_FILE: certificates } : process.env,
+      cwd: state,
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'ignore'],
     })
@@ -97,7 +110,7 @@ let closing = false
 let canClose = false
 
 function registerBridge() {
-  for (const action of ['load', 'save', 'start', 'stop', 'retryLogin', 'restartDingTalk', 'openVenueLogin', 'schedule', 'notice']) {
+  for (const action of ['load', 'save', 'start', 'stop', 'retryLogin', 'restartDingTalk', 'openVenueLogin', 'schedule', 'notice', 'history', 'historyDetails']) {
     ipcMain.handle('venue:' + action, async (event, config, mode) => {
       if (event.sender !== window?.webContents || event.senderFrame?.url !== home || closing) {
         return { ok: false, error: '此操作只能在预约窗口执行' }
@@ -129,7 +142,7 @@ function createWindow() {
       spellcheck: false,
     },
   })
-  window.removeMenu()
+  if (!mac) window.removeMenu()
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', event => event.preventDefault())
   engine.on('event', event => {
@@ -167,7 +180,7 @@ if (!app.requestSingleInstanceLock()) {
     window?.focus()
   })
   app.whenReady().then(() => {
-    app.setAppUserModelId('HDU.BadmintonAssistant')
+    if (process.platform === 'win32') app.setAppUserModelId('HDU.BadmintonAssistant')
     protocol.handle('app', request => {
       const url = new URL(request.url)
       if (url.hostname !== 'venue' || !assets.has(url.pathname) || request.method !== 'GET') {
@@ -181,7 +194,9 @@ if (!app.requestSingleInstanceLock()) {
     registerBridge()
     createWindow()
   }).catch(() => {
-    dialog.showErrorBox('杭电羽毛球助手', '应用无法启动，请重新解压后打开。')
+    dialog.showErrorBox('杭电羽毛球助手', mac
+      ? '启动失败。请核对芯片版本和下载文件的 SHA-256，在 Mac 上用访达重新解压完整应用，再从本机磁盘打开。'
+      : '应用无法启动，请重新解压后打开。')
     app.quit()
   })
   app.on('window-all-closed', () => app.quit())

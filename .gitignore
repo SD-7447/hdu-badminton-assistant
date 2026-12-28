@@ -10,6 +10,14 @@ run-api-config.json
 run-api-journal.json
 *.json.tmp
 .venue-api.lock
+booking-history.sqlite3*
 desktop/node_modules/
 desktop/out/
 desktop/.bundle/
+*.lnk
+*.p12
+*.p8
+*.mobileprovision
+login-events.jsonl
+journals/
+venue-notice.json

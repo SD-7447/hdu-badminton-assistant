@@ -15,7 +15,7 @@ from unittest.mock import Mock, patch
 
 from venue_api import (ApiError, CHINA, Config, HttpTransport, PRIORITY, RateGate,
                        Response, ServerClock, Snapshot, VenueApi, minute)
-from venue_engine import BookingEngine, Journal, NeedAuth, Stopped, account_tag
+from venue_engine import BookingEngine, Journal, NeedAuth, Poller, Stopped, account_tag, policy_tag
 from venue_session import MissingSession, Session, SessionError, SessionRefresher
 from venue_supervisor import Supervisor
 
@@ -226,6 +226,126 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(self.engine().run(), "SUCCESS")
         self.assertFalse(self.writes("prepare"))
 
+    def test_value_window_any_free_court_and_matching_preview(self):
+        self.c = config(selection_mode="value", court_priority=[7], window_start="17:00", window_end="19:00")
+        for used, expected in [([], ("17:00", "19:00")), ([2], ("17:00", "18:00")),
+                               ([1], ("18:00", "19:00")), ([1, 2], None)]:
+            with self.subTest(used=used):
+                self.path.unlink(missing_ok=True)
+                self.api = FakeApi(*grid(sites=(9,), used={9: used}, times=["16:00","17:00","18:00","19:00","20:00"]))
+                self.engine().run(dry=True)
+                preview = self.events[-1]["candidates"]
+                state = self.engine().run()
+                if expected is None:
+                    self.assertEqual((preview, state), ([], "NO_AVAILABILITY"))
+                    continue
+                self.assertEqual(state, "SUCCESS")
+                order = self.writes("commit")[0][1]["orderData"]
+                self.assertEqual((order["start_time"], order["end_time"]), expected)
+                self.assertEqual((preview[0]["start"], preview[0]["end"]), expected)
+                self.assertEqual(order["site_id"], 9)
+
+    def test_value_partial_hold_commits_hour_without_switching(self):
+        self.c = config(selection_mode="value", window_start="10:00", window_end="12:00")
+        self.api.prepare_actions = [{"conflict_times": [0], "available_times": [1]}]
+        self.assertEqual(self.engine().run(), "SUCCESS")
+        self.assertEqual(len(self.writes("prepare")), 1)
+        self.assertEqual(self.writes("commit")[0][1]["orderData"]["start_time"], "11:00")
+        self.assertNotIn("cleanup", self.api.calls)
+
+    def test_value_obeys_time_alone_even_outside_numbered_list(self):
+        self.c = config(selection_mode="value", court_priority=[6], earliest_start="19:00",
+                        min_minutes=120, max_minutes=120, window_start="08:00", window_end="10:00")
+        self.api = FakeApi(*grid(sites=(6, 17, 21), times=["07:00", "08:00", "09:00", "10:00", "11:00"],
+                                 used={6: [1], 17: [2], 21: [1, 2]}))
+        self.assertEqual(self.engine().run(dry=True), "PREVIEW")
+        self.assertEqual([(c["site_id"], c["start"]) for c in self.events[-1]["candidates"]],
+                         [(17, "08:00"), (6, "09:00")])
+        self.assertEqual(self.engine().run(), "SUCCESS")
+        order = self.writes("commit")[0][1]["orderData"]
+        self.assertEqual((order["site_id"], order["start_time"], order["end_time"]), (17, "08:00", "09:00"))
+
+    def test_value_ties_and_inactive_preferences(self):
+        c = config(selection_mode="value", court_priority=[7], window_start="10:00", window_end="12:00")
+        snap = Snapshot(*grid(sites=(1, 6, 7, 40)))
+        expected = snap.candidates(c)
+        self.assertEqual({v.site_id for v in expected[:4]}, {1, 6, 7, 40})
+        self.assertEqual([v.minutes for v in expected[:4]], [120] * 4)
+        for prefs in [dict(court_priority=[1, 6], earliest_start="20:00", max_minutes=60),
+                      dict(court_priority=[], earliest_start=None, min_minutes=None, max_minutes=30)]:
+            changed = replace(c, **prefs).validate()
+            self.assertEqual(snap.candidates(changed), expected)
+            self.assertEqual(policy_tag(changed), policy_tag(c))
+        self.assertEqual([v.site_id for v in snap.candidates(replace(c, selection_mode="priority"))], [7] * 3)
+        self.assertFalse(Snapshot(*grid(base=10)).candidates(c))
+        with self.assertRaises(ValueError):
+            replace(c, window_end="10:59").validate()
+
+    def test_prepared_legacy_value_policy_keeps_account_and_time_protection(self):
+        c = config(selection_mode="value")
+        j = Journal(self.path)
+        j.bind(c, self.s, [])
+        j.save("PREPARED", policy=policy_tag(c, legacy=True))
+        Journal(self.path).bind(c, self.s, [])
+        with self.assertRaises(RuntimeError):
+            j.bind(replace(c, window_end="18:00"), self.s, [])
+        with self.assertRaises(RuntimeError):
+            j.bind(c, session(identity="other"), [])
+
+    def test_live_poller_prepares_alternative_while_single_writer_is_in_flight(self):
+        self.c = config(selection_mode="value", window_start="10:00", window_end="12:00")
+        e = self.engine()
+        in_flight = threading.Event()
+        newer = threading.Event()
+        self.api.meta, self.api.sit = grid(sites=(6,))
+        self.api.prepare_actions = [ApiError("CONFLICT", "taken")]
+        original_prepare = self.api.prepare
+        def prepare(payload):
+            if not in_flight.is_set():
+                in_flight.set()
+                self.assertTrue(newer.wait(2))
+            return original_prepare(payload)
+        def situation(cfg):
+            if in_flight.is_set():
+                newer.set()
+                return grid(sites=(7,))[1]
+            return self.api.sit
+        self.api.prepare, self.api.situation = prepare, situation
+        with patch("venue_engine.Poller", Poller):
+            self.assertEqual(e.run(), "SUCCESS")
+        self.assertFalse(e.poller.thread.is_alive())
+        self.assertEqual([v[1]["orderData"]["site_id"] for v in self.writes("prepare")], [6,7])
+        self.assertEqual(len(self.writes("commit")), 1)
+        self.assertNotIn("cleanup", self.api.calls)
+
+    def test_candidate_invalidated_during_write_ahead_is_not_sent(self):
+        e = self.engine()
+        e.journal.bind(self.c, self.s, [])
+        before = Snapshot(*grid())
+        closed = Snapshot(*grid(closed=(0, 1)))
+        e.poller = Mock()
+        e.poller.view.return_value = (closed, None, 2, time.perf_counter())
+        e.revision = 1
+        self.assertIsNone(e.prepare(e.candidates(before)[0]))
+        self.assertFalse(self.writes("prepare"))
+        self.assertEqual(e.journal.data["state"], "READY")
+
+    def test_new_revision_replaces_opening_and_full_beats_hour(self):
+        self.c = config(selection_mode="value", window_start="10:00", window_end="12:00")
+        e = self.engine()
+        warm = Snapshot(*grid(sites=(6,), used={6:[1]}))
+        opening = e.candidates(warm)[0]
+        self.assertEqual(e.select_ready(opening, warm), (opening, "A"))
+        fresh = Snapshot(*grid(used={6:[1]}))
+        current, lane = e.select_ready(opening, fresh)
+        self.assertEqual((lane, current.site_id, current.minutes), ("B", 7, 120))
+        self.assertEqual(e.select_ready(opening, Snapshot(*grid(closed=[0,1])))[0], None)
+        fresh.ranking_ready = threading.Event()
+        with patch.object(fresh, "candidates", side_effect=AssertionError("A waited for B")):
+            self.assertEqual(e.select_ready(opening, fresh), (opening, "A"))
+            fresh.sites[6].clear()
+            self.assertIsNone(e.select_ready(opening, fresh)[0])
+
     def test_partial_keeps_one_hour_when_no_better_candidate(self):
         self.api.meta, self.api.sit = grid(sites=(6,))
         self.api.prepare_actions = [{"conflict_times": [0], "available_times": [1]}]
@@ -255,6 +375,9 @@ class EngineTests(unittest.TestCase):
         self.api.prepare_actions = [{"conflict_times": [0, 1], "available_times": []}]
         self.assertEqual(self.engine().run(), "SUCCESS")
         self.assertEqual(self.writes("commit")[0][1]["orderData"]["site_id"], 7)
+        attempts = [v for v in self.events if v["event"] == "attempt"]
+        self.assertEqual([v["lane"] for v in attempts], ["A", "B"])
+        self.assertEqual(attempts[1]["reason"], "CONFLICT")
 
     def test_no_release_then_opens(self):
         self.api.prepare_actions = [ApiError("NOT_RELEASED", "not yet")]
@@ -292,7 +415,8 @@ class EngineTests(unittest.TestCase):
     def test_lost_commit_response_reconciles_without_repeating(self):
         def lost(payload):
             data = payload["orderData"]
-            self.api.order_list.append({"order_date": data["date"], "venue_name": data["venue_name"], "order_num": "saved"})
+            order = {key: data[key] for key in ("venue_name", "site_id", "start_time", "end_time")}
+            self.api.order_list.append(dict(order, order_date=data["date"], order_num="saved"))
             raise ApiError("UNCERTAIN", "connection lost")
         self.api.commit_actions = [lost]
         self.assertEqual(self.engine().run(), "SUCCESS")
@@ -307,6 +431,76 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(self.engine().run(), "UNKNOWN")
         self.assertEqual(len(self.writes("prepare")), 1)
         self.assertFalse(self.writes("commit"))
+
+    def test_late_matching_order_and_unrelated_orders_during_recovery(self):
+        e = self.engine()
+        slot = Snapshot(*grid()).candidates(self.c)[0]
+        order = dict(order_date=self.c.target_date, venue_name=self.c.venue_name, site_id=slot.site_id,
+                     start_time=slot.start, end_time=slot.end, order_num="new")
+        existing = dict(order, order_num="old")
+        unrelated = [dict(order, site_id=7), dict(order, start_time="11:00"),
+                     dict(order, end_time="11:00"), dict(order, order_num="")]
+        e.journal.bind(self.c, self.s, [existing])
+        e.journal.save("UNKNOWN", slot, resume="commit")
+        initial = e.clock.now()
+        probes = []
+        def delayed(_):
+            probes.append(round(e.clock.now() - initial))
+            return [existing, *unrelated] + ([order] if probes[-1] >= 10 else [])
+        self.api.orders = delayed
+        self.assertEqual(e.run(), "SUCCESS")
+        self.assertEqual(probes, [0, 2, 6, 12])
+        self.assertEqual(e.journal.data["order"]["order_num"], "new")
+        self.assertFalse(self.writes("prepare") or self.writes("commit"))
+
+    def test_malformed_prepare_partition_never_confirms_a_hold(self):
+        for available in ([], [0], [0, 0]):
+            self.path.unlink(missing_ok=True)
+            self.api.prepare_actions = [{"available_times": available, "conflict_times": []}]
+            self.assertEqual(self.engine().run(), "UNKNOWN")
+            self.assertFalse(self.writes("commit"))
+
+    def test_december_403_and_500_replays_remain_read_only_after_prepare(self):
+        for status, body, code in ((403, b"<html>Forbidden</html>", "HTTP_403_NON_JSON"),
+                                   (500, b"error", "HTTP_5XX")):
+            with self.subTest(status=status):
+                self.path.unlink(missing_ok=True)
+                e = self.engine()
+                transport = HttpTransport(self.s)
+                transport.connection = connection = Mock()
+                reply = connection.getresponse.return_value
+                reply.status, reply.read.return_value = status, body
+                transport.observe = e.observe_request
+                self.api.prepare = lambda payload: transport.request("creat_book_info", payload).body
+                self.events.clear()
+                self.assertEqual(e.run(), "UNKNOWN")
+                self.assertEqual(self.engine().run(), "UNKNOWN")
+                connection.request.assert_called_once()
+                self.assertFalse(self.writes("commit"))
+                self.assertNotIn("cleanup", self.api.calls)
+                self.assertTrue(any(event.get("code") == code and event.get("http_status") == status
+                                    for event in self.events))
+
+    def test_reconciliation_can_be_stopped_without_releasing_or_repeating_write(self):
+        e = self.engine()
+        slot = Snapshot(*grid()).candidates(self.c)[0]
+        e.journal.bind(self.c, self.s, [])
+        e.journal.save("UNKNOWN", slot, resume="prepare")
+        def stop_after_first_read(_):
+            e.stop_event.set()
+            return []
+        self.api.orders = Mock(side_effect=stop_after_first_read)
+        with self.assertRaises(Stopped):
+            e.reconcile()
+        self.api.orders.assert_called_once()
+        self.assertEqual(Journal(self.path).data["state"], "UNKNOWN")
+        self.assertFalse(self.writes("prepare") or self.writes("commit"))
+
+    def test_reconcile_honors_long_retry_after_without_nested_retries(self):
+        e = self.engine()
+        self.api.orders = Mock(side_effect=ApiError("RATE", "busy", retry_after=60))
+        self.assertEqual(e.reconcile(), "UNKNOWN")
+        self.api.orders.assert_called_once()
 
     def test_pending_task_cannot_change_date_policy_or_account(self):
         e = self.engine()
@@ -550,6 +744,16 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(ctx.exception.kind, "RATE")
         connection.request.assert_not_called()
 
+    def test_old_idle_connection_replaced_before_dispatch(self):
+        transport, old = self.transport()
+        _, fresh = self.transport()
+        transport.last_response = time.perf_counter() - 900
+        with patch("venue_api.http.client.HTTPSConnection", return_value=fresh):
+            transport.request("post_order_info", {})
+        old.close.assert_called_once()
+        old.request.assert_not_called()
+        fresh.request.assert_called_once()
+
     def test_server_clock_uses_lowest_rtt_and_monotonic(self):
         ticks = iter([1, 1.1, 2, 2.01, 3, 3.04, 4])
         clock = ServerClock(monotonic=lambda: next(ticks))
@@ -636,8 +840,10 @@ class SupervisorTests(unittest.TestCase):
         class Process:
             count = 0
             commands = []
+            run_ids = []
             def __init__(self, command, **kwargs):
                 self.commands.append(command)
+                self.run_ids.append(kwargs["env"]["HDU_VENUE_RUN_ID"])
                 self.code = 75 if Process.count == 0 else 0
                 Process.count += 1
                 event = {"event": "auth_required", "required_until": EPOCH + 100} if self.code else {"event": "result", "state": "SUCCESS"}
@@ -649,7 +855,11 @@ class SupervisorTests(unittest.TestCase):
         events = []
         with tempfile.TemporaryDirectory() as folder, patch("venue_supervisor.subprocess.Popen", Process), \
                 patch("venue_supervisor.time.time", return_value=EPOCH):
-            result = Supervisor(config(), folder, events.append, source=Source(), refresher=refresher).run()
+            manager = Supervisor(config(), folder, events.append, source=Source(), refresher=refresher)
+            result = manager.run()
+            runs = manager.history.list_runs(0)["runs"]
+            self.assertEqual([(run["id"], run["state"]) for run in runs], [(manager.run_id, "SUCCESS")])
+            self.assertEqual(Process.run_ids, [manager.run_id, manager.run_id])
         self.assertEqual(result, "SUCCESS")
         self.assertEqual(Process.count, 2)
         self.assertEqual(Process.commands[0], Process.commands[1])

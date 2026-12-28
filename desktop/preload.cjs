@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('venue', {
   retryLogin: () => ipcRenderer.invoke('venue:retryLogin'),
   openVenueLogin: () => ipcRenderer.invoke('venue:openVenueLogin'),
   restartDingTalk: () => ipcRenderer.invoke('venue:restartDingTalk'),
+  history: offset => ipcRenderer.invoke('venue:history', { offset }),
+  historyDetails: (runId, after) => ipcRenderer.invoke('venue:historyDetails', { runId, after }),
   onEvent: callback => {
     ipcRenderer.on('venue:event', (_event, value) => callback(value))
   },

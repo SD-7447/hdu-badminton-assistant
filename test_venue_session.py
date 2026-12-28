@@ -126,6 +126,26 @@ class StorageTests(unittest.TestCase):
 
 
 class RenewalTests(unittest.TestCase):
+    def test_mac_restart_reopens_venue_and_throttles_repeated_requests(self):
+        with patch("venue_session.sys.platform", "darwin"), patch("venue_session.subprocess.run") as run, \
+                patch("venue_session.last_login_opened", None), patch("venue_session.last_login_restarted", False):
+            open_login(restart=True)
+            with self.assertRaises(SessionError):
+                open_login(restart=True)
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(run.call_args_list[0].args[0][0], "/usr/bin/osascript")
+            command = run.call_args_list[1].args[0]
+            self.assertEqual(command[:3], ["/usr/bin/open", "-a", "DingTalk"])
+            self.assertTrue(command[3].startswith("dingtalk://"))
+            self.assertIn("sportmeta.hdu.edu.cn", command[3])
+
+    def test_mac_quit_refused_does_not_open_a_second_client(self):
+        with patch("venue_session.sys.platform", "darwin"), patch("venue_session.last_login_opened", None), \
+                patch("venue_session.subprocess.run", side_effect=OSError) as run:
+            with self.assertRaises(SessionError):
+                open_login(restart=True)
+            self.assertEqual(run.call_count, 1)
+
     @unittest.skipUnless(os.name == "nt", "Windows DingTalk protocol")
     def test_restart_exits_then_opens_client_and_venue_once(self):
         with tempfile.TemporaryDirectory() as folder:

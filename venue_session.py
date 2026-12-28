@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+import sys
 import threading
 import time
 from typing import Callable
@@ -408,10 +409,17 @@ class DingTalkSessionSource:
 
     @staticmethod
     def discover():
-        root = Path(os.environ.get("LOCALAPPDATA", ""))
+        if sys.platform == "darwin":
+            root = Path.home() / "Library/Application Support"
+        elif os.environ.get("LOCALAPPDATA"):
+            root = Path(os.environ["LOCALAPPDATA"])
+        else:
+            raise SessionError("找不到当前用户的钉钉数据目录")
         versions = sorted(root.glob("DingTalk_*"),
                           key=lambda p: int(p.name.split("_")[-1]) if p.name.split("_")[-1].isdigit() else -1,
                           reverse=True)
+        if sys.platform == "darwin":
+            versions.append(root / "DingTalk")
         for folder in versions:
             choices = [p for p in (folder / "Default/Local Storage/leveldb", folder / "Local Storage/leveldb")
                        if (p / "CURRENT").is_file()]
@@ -426,6 +434,30 @@ class DingTalkSessionSource:
         if not all(isinstance(data.get(k), str) and data[k] for k in ("token", "openid", "nickname", "phone")):
             raise MissingSession("场馆登录信息不完整，请在钉钉重新打开场馆速约")
         return Session(**{k: data[k] for k in ("token", "openid", "nickname", "phone")})
+
+
+def open_mac_login(uri, restart):
+    # Ask Launch Services for the registered client. Never force-kill the app
+    # or proceed with a restart if it is still closing (e.g. a call is active).
+    if restart:
+        script = """
+            if application "DingTalk" is running then
+                tell application "DingTalk" to quit
+                repeat 50 times
+                    if application "DingTalk" is not running then return
+                    delay 0.2
+                end repeat
+                error "DingTalk is still running"
+            end if
+        """
+        try:
+            subprocess.run(["/usr/bin/osascript", "-e", script], capture_output=True, timeout=15, check=True)
+        except (OSError, subprocess.SubprocessError):
+            raise SessionError("未能确认钉钉已退出，请检查钉钉窗口和 macOS 自动化权限") from None
+    try:
+        subprocess.run(["/usr/bin/open", "-a", "DingTalk", uri], capture_output=True, timeout=5, check=True)
+    except (OSError, subprocess.SubprocessError):
+        raise SessionError("无法打开场馆速约，请确认已安装并登录 Mac 版钉钉") from None
 
 
 def close_dingtalk():
@@ -444,8 +476,8 @@ def close_dingtalk():
 
 def open_login(restart=False):
     global last_login_opened, last_login_restarted
-    if os.name != "nt":
-        raise SessionError("自动免登仅支持 Windows 钉钉客户端")
+    if os.name != "nt" and sys.platform != "darwin":
+        raise SessionError("自动免登仅支持 Windows 和 macOS 钉钉客户端")
     # Unique URL forces a fresh entry even when DingTalk reuses an existing panel.
     target = ORIGIN + "/book/dingtalk/?venue_reauth=" + str(time.time_ns()) + "#/pages/boot/boot"
     uri = "dingtalk://dingtalkclient/page/link?pc_slide=true&url=" + quote(target, safe="")
@@ -454,11 +486,14 @@ def open_login(restart=False):
         if last_login_opened is not None and now - last_login_opened < 60 and (not restart or last_login_restarted):
             raise SessionError("已打开场馆登录入口，请等待钉钉完成登录")
         try:
-            client = close_dingtalk() if restart else ""
-            if client and Path(client).is_file() and Path(client).name.lower() == "dingtalk.exe":
-                os.startfile(client)
-                time.sleep(1)
-            os.startfile(uri)
+            if sys.platform == "darwin":
+                open_mac_login(uri, restart)
+            else:
+                client = close_dingtalk() if restart else ""
+                if client and Path(client).is_file() and Path(client).name.lower() == "dingtalk.exe":
+                    os.startfile(client)
+                    time.sleep(1)
+                os.startfile(uri)
         except OSError:
             raise SessionError("无法唤起钉钉免登，请确认已安装并登录钉钉") from None
         last_login_opened = time.monotonic()
