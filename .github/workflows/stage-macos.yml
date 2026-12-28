@@ -1,0 +1,63 @@
+name: Stage signed Mac ZIP in draft release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Package macOS run ID
+        required: true
+      version:
+        description: Draft version without v
+        required: true
+      arch:
+        description: Signed archive architecture
+        type: choice
+        options: [arm64, x64]
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+      VERSION: ${{ inputs.version }}
+      ARCH: ${{ inputs.arch }}
+    steps:
+      - name: Require a successful same-repository package job for this draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$ARCH" == arm64 || "$ARCH" == x64 ]]
+          sha=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -er --arg repo "$GH_REPO" '
+            select(.head_repository.full_name==$repo and .head_branch=="main"
+              and .path==".github/workflows/macos.yml" and (.event=="push" or .event=="workflow_dispatch"))
+              | .head_sha')
+          gh release view "v$VERSION" --json isDraft,targetCommitish |
+            jq -e --arg sha "$sha" '.isDraft and .targetCommitish==$sha'
+          job=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" | jq -er --arg name "package ($ARCH)" '
+            .jobs[] | select(.name==$name and .conclusion=="success") | .id')
+          echo "JOB_ID=$job" >> "$GITHUB_ENV"
+      - name: Check archive integrity against the signing job and upload without overwriting
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="HDU-Badminton-$VERSION-macOS-$ARCH.zip"
+          gh run download "$RUN_ID" --name "macOS-$ARCH" --dir staged
+          cd staged
+          test -f "$file" && test ! -L "$file"
+          gh api "repos/$GH_REPO/actions/jobs/$JOB_ID/logs" > ../job.log
+          sum=$(sha256sum "$file" | cut -d' ' -f1)
+          grep -F "$sum " ../job.log | grep -F "/$file"
+          unzip -tq "$file"
+          gh release view "v$VERSION" --json isDraft | jq -e .isDraft
+          gh release upload "v$VERSION" "$file"
+          gh release view "v$VERSION" --json assets | jq -e --arg file "$file" --arg digest "sha256:$sum" '
+            .assets[] | select(.name==$file) | .state=="uploaded" and .digest==$digest'
