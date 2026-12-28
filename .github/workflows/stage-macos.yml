@@ -51,14 +51,16 @@ jobs:
           set -euo pipefail
           file="HDU-Badminton-$VERSION-macOS-$ARCH.zip"
           gh run download "$RUN_ID" --name "macOS-$ARCH" --dir staged
-          cd staged
-          test -f "$file" && test ! -L "$file"
-          gh api --allow-escape-sequences "repos/$GH_REPO/actions/jobs/$JOB_ID/logs" > ../job.log
-          sum=$(sha256sum "$file" | cut -d' ' -f1)
-          grep -F "$sum " ../job.log | grep -F "/$file" > /dev/null
+          # upload-artifact preserves the path below the releases/* wildcard.
+          mapfile -t matches < <(find staged -type f -name "$file")
+          test "${#matches[@]}" -eq 1
+          archive="${matches[0]}"
+          gh api --allow-escape-sequences "repos/$GH_REPO/actions/jobs/$JOB_ID/logs" > job.log
+          sum=$(sha256sum "$archive" | cut -d' ' -f1)
+          grep -F "$sum " job.log | grep -F "/$file" > /dev/null
           echo "$sum  $file"
-          unzip -tq "$file"
+          unzip -tq "$archive"
           gh release view "v$VERSION" --json isDraft | jq -e .isDraft
-          gh release upload "v$VERSION" "$file"
+          gh release upload "v$VERSION" "$archive"
           gh release view "v$VERSION" --json assets | jq -e --arg file "$file" --arg digest "sha256:$sum" '
             .assets[] | select(.name==$file) | .state=="uploaded" and .digest==$digest'
