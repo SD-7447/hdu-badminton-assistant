@@ -101,7 +101,7 @@ v1.4.0 提供「场地优先」和「性价比模式」。后者忽略参与名�
 
 ### 重新构建 macOS 包
 
-在 macOS 的项目根目录使用装有 Pillow 的 Python 3.9+ 执行 `python desktop/build_macos.py`。也可追加 `--arch arm64` 或 `--arch x64`。脚本校验 Electron、独立 Python 运行时和根证书包，逐层签名，用 ditto 打包并解压复验，产物在 `desktop/out/releases/<版本>/macOS`。其他系统默认只在 `desktop/.bundle/mac-cache` 生成中间包，不能直接发布。
+在 macOS 的项目根目录使用装有 Pillow 的 Python 3.9+ 执行 `python desktop/build_macos.py`。也可追加 `--arch arm64` 或 `--arch x64`。脚本校验 Electron、独立 Python 运行时和根证书包，逐层签名，按 UTF-8 文件名和 Unix 权限打包，用 ditto 解压复验，产物在 `desktop/out/releases/<版本>/macOS`。其他系统默认只在 `desktop/.bundle/mac-cache` 生成中间包，不能直接发布。
 
 在对应架构的 Mac 上解压，开发环境安装桌面测试依赖后执行 `node desktop/smoke.cjs "/实际路径/杭电羽毛球助手.app/Contents/MacOS/杭电羽毛球助手" --home`。这项测试用临时目录验证首页、公告、设置和重开，不发起预约。
 

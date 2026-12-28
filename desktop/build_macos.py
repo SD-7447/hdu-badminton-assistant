@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import plistlib
 import posixpath
@@ -210,7 +211,20 @@ def sign_native(archive, output):
         for p in sorted(bundles, key=lambda path: -len(path.parts)) + [app]:
             run("/usr/bin/codesign", "-f", "-s", "-", "--timestamp=none", p)
         run("/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2", app)
-        run("/usr/bin/ditto", "-c", "-k", "--norsrc", "--keepParent", app, output)
+        # Some ditto ZIPs omit the UTF-8 flag for non-ASCII filenames. Write
+        # explicit Unix entry types and UTF-8 names for third-party readers.
+        with ZipFile(output, "w") as archive:
+            for path in [app, *sorted(app.rglob("*"))]:
+                mode = path.lstat().st_mode
+                name = path.relative_to(root).as_posix()
+                if stat.S_ISLNK(mode):
+                    put(archive, name, os.readlink(path).encode("utf-8"), mode)
+                elif stat.S_ISDIR(mode):
+                    put(archive, name + "/", b"", mode)
+                elif stat.S_ISREG(mode):
+                    put(archive, name, path.read_bytes(), mode)
+                else:
+                    raise ValueError(f"Unsupported bundle member: {name}")
         extracted = root / "unpacked"
         run("/usr/bin/ditto", "-x", "-k", output, extracted)
         run("/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2", extracted / app.name)
