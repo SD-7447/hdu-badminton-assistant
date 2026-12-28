@@ -53,9 +53,10 @@ jobs:
           gh run download "$RUN_ID" --name "macOS-$ARCH" --dir staged
           cd staged
           test -f "$file" && test ! -L "$file"
-          gh api "repos/$GH_REPO/actions/jobs/$JOB_ID/logs" > ../job.log
+          gh api --allow-escape-sequences "repos/$GH_REPO/actions/jobs/$JOB_ID/logs" > ../job.log
           sum=$(sha256sum "$file" | cut -d' ' -f1)
-          grep -F "$sum " ../job.log | grep -F "/$file"
+          grep -F "$sum " ../job.log | grep -F "/$file" > /dev/null
+          echo "$sum  $file"
           unzip -tq "$file"
           gh release view "v$VERSION" --json isDraft | jq -e .isDraft
           gh release upload "v$VERSION" "$file"
